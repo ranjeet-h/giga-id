@@ -1,0 +1,1033 @@
+# GID-128 Plan To Done
+
+This plan turns the GID-128 idea into a production-ready multi-language identifier standard and library ecosystem.
+
+Every task starts unchecked. When a task is completed, mark its checkbox as completed.
+
+Current priority: finish the JavaScript / TypeScript package end to end first. Other languages, Rust reference work, FFI, WASM, database adapters, and broad ecosystem support should follow after the JS/TS implementation, test vectors, and behavior are stable.
+
+Performance priority: ID creation must be fastest among measured competitor libraries in the same JS runtime. This is non-negotiable and must be proven with recorded benchmark metrics before stable release.
+
+JS/TS v0.1 status: backend-first package is ready for manual npm release after the package name/account check. Node, Bun, package tarball install, tests, coverage, type checks, conformance vectors, and benchmark gates pass. Real browser runtime verification is intentionally non-blocking for v0.1 because the package is primarily backend-focused.
+
+## 0. Product And Scope Lock
+
+- [x] Confirm final public project name is `GID-128`.
+- [ ] Confirm canonical package namespace strategy.
+  - [x] JavaScript / TypeScript package: `@gid128/core`.
+  - [ ] Future Rust crate: `gid128`.
+  - [ ] Future Python package: `gid128`.
+  - [ ] Future Go module: `github.com/gid128/gid128-go`.
+  - [ ] Future Java / Kotlin package: `io.gid128:gid128`.
+  - [ ] Future .NET package: `Gid128`.
+  - [ ] Future PHP package: `gid128/gid128`.
+  - [ ] Future Ruby gem: `gid128`.
+  - [ ] Future Swift package: `Gid128`.
+  - [ ] Future Dart package: `gid128`.
+  - [ ] Future Elixir package: `gid128`.
+- [ ] Confirm v1 product promise.
+  - [ ] 128-bit binary-first sortable ID.
+  - [ ] 22-character sortable text form.
+  - [ ] 22-character opaque public-token form.
+  - [ ] Coordination-free generation.
+  - [ ] No node ID, worker ID, machine ID, or MAC address.
+  - [ ] Safe client-side, server-side, edge, and distributed generation.
+  - [x] Faster ID creation than current maintained UUIDv7 implementations in the same runtime.
+  - [x] Faster ID creation than measured UUIDv4, NanoID, ULID, KSUID, CUID, CUID2, and XID implementations in the same runtime.
+- [x] Define terms consistently across docs and APIs.
+  - [x] `GID-128`: full standard.
+  - [x] `gid_s`: canonical sortable text form.
+  - [x] `gid_x`: opaque public projection.
+  - [x] `tail`: lower 80-bit monotonic entropy field.
+  - [x] `timestamp_ms`: upper 48-bit Unix epoch millisecond field.
+
+## 1. Repository Foundation
+
+- [x] Initialize repository metadata.
+  - [x] Add root `README.md` with positioning, quickstart, supported packages, and stability status.
+  - [x] Add `LICENSE`.
+  - [x] Add `CODE_OF_CONDUCT.md`.
+  - [x] Add `CONTRIBUTING.md`.
+  - [x] Add `SECURITY.md`.
+  - [x] Add `CHANGELOG.md`.
+  - [ ] Add `.editorconfig`.
+  - [ ] Add `.gitignore`.
+- [ ] Create canonical monorepo layout.
+  - [x] Create `spec/`.
+  - [x] Create `packages/js/`.
+  - [ ] Create `tests/conformance/`.
+  - [ ] Create `tests/fuzz/`.
+  - [ ] Create `tests/collision/`.
+  - [ ] Create `tests/sort/`.
+  - [ ] Create `tests/clock-rollback/`.
+  - [ ] Create `benches/`.
+  - [x] Do not create GitHub CI/CD workflows.
+  - [ ] Defer `crates/gid128-core/` until after JS/TS behavior is stable.
+  - [ ] Defer `crates/gid128-cli/` until after JS/TS behavior is stable.
+  - [ ] Defer `crates/gid128-ffi/` until after JS/TS behavior is stable.
+  - [ ] Defer `crates/gid128-wasm/` until after JS/TS behavior is stable.
+  - [ ] Defer `packages/python/` until after JS/TS behavior is stable.
+  - [ ] Defer `packages/go/` until after JS/TS behavior is stable.
+  - [ ] Defer `packages/java/` until after JS/TS behavior is stable.
+  - [ ] Defer `packages/dotnet/` until after JS/TS behavior is stable.
+  - [ ] Defer `packages/php/` until after JS/TS behavior is stable.
+  - [ ] Defer `packages/ruby/` until after JS/TS behavior is stable.
+  - [ ] Defer `packages/swift/` until after JS/TS behavior is stable.
+  - [ ] Defer `packages/dart/` until after JS/TS behavior is stable.
+  - [ ] Defer `packages/elixir/` until after JS/TS behavior is stable.
+  - [ ] Defer `db/` until after JS/TS behavior is stable.
+  - [ ] Defer `orm/` until after JS/TS behavior is stable.
+- [ ] Choose workspace tooling.
+  - [x] Configure JS package manager workspace.
+  - [x] Configure TypeScript build tooling.
+  - [x] Configure JS/TS test tooling.
+  - [x] Configure JS/TS benchmark tooling.
+  - [x] Configure local release validation scripts only.
+  - [ ] Configure formatting tooling for JS/TS.
+  - [ ] Configure lint tooling for JS/TS.
+  - [ ] Defer Rust workspace configuration.
+  - [ ] Defer Python build tooling.
+  - [ ] Defer formatting and lint tooling for future languages.
+
+## 2. Official Specification
+
+- [x] Create `spec/spec.md`.
+  - [x] Define name: `GID-128`.
+  - [ ] Define version: `1`.
+  - [x] Define binary size: 128 bits / 16 bytes.
+  - [x] Define binary byte order: big-endian.
+  - [x] Define canonical storage: 16 bytes.
+  - [x] Define canonical sortable text: 22-character Base64Sort, unpadded.
+  - [x] Define timestamp field: first 48 bits, Unix epoch milliseconds.
+  - [x] Define tail field: lower 80 bits, monotonic entropy.
+  - [x] Define internal sortable form: `gid_s`.
+  - [x] Define opaque public form: `gid_x`.
+- [x] Create `spec/encoding.md`.
+  - [x] Select final Base64Sort alphabet.
+  - [x] Document why the chosen alphabet preserves text sort order.
+  - [x] Document exact 128-bit to 22-character encoding.
+  - [x] Document exact 22-character to 128-bit decoding.
+  - [x] Document padding is forbidden.
+  - [x] Document case sensitivity.
+  - [x] Document invalid character handling.
+  - [x] Document canonical text length is exactly 22.
+  - [x] Document lexicographic text sort must match binary sort.
+- [x] Create `spec/security.md`.
+  - [x] Document collision model.
+  - [x] Document 80-bit entropy guessability properties.
+  - [x] Document that `gid_s` leaks approximate creation time.
+  - [x] Document that `gid_x` hides timestamp using keyed reversible encryption.
+  - [x] Document `gid_x` key requirements.
+  - [x] Document public-token misuse cases.
+  - [x] Document honest claims and forbidden marketing claims.
+  - [x] Document AES-256 single-block encryption requirements for `gid_x`.
+  - [ ] Document key rotation strategy for public IDs.
+- [x] Create `spec/db-storage.md`.
+  - [x] Define preferred storage as 16-byte binary column.
+  - [x] Define text fallback as 22-character ASCII binary-collated string.
+  - [x] Document PostgreSQL storage.
+  - [x] Document MySQL / MariaDB storage.
+  - [x] Document SQLite storage.
+  - [x] Document SQL Server storage.
+  - [x] Document Oracle storage.
+  - [x] Document MongoDB storage.
+  - [x] Document DynamoDB storage.
+  - [ ] Document Cassandra storage.
+  - [x] Document Redis storage.
+  - [x] Document ClickHouse storage.
+  - [ ] Document Elasticsearch / OpenSearch storage.
+  - [x] Document BigQuery storage.
+  - [x] Document Snowflake DB storage.
+  - [x] Document DuckDB storage.
+- [x] Create `spec/api.md`.
+  - [x] Define language-neutral `new() -> Gid128`.
+  - [x] Define language-neutral `parse(text: string) -> Gid128`.
+  - [x] Define language-neutral `from_bytes(bytes[16]) -> Gid128`.
+  - [x] Define language-neutral `from_hex(hex: string) -> Gid128`.
+  - [x] Define language-neutral `to_bytes() -> bytes[16]`.
+  - [x] Define language-neutral `to_hex() -> string`.
+  - [x] Define language-neutral `to_string() -> string`.
+  - [x] Define language-neutral `to_uuid_string() -> string`.
+  - [x] Define language-neutral `timestamp_ms() -> u64`.
+  - [x] Define language-neutral `compare(a, b) -> Ordering`.
+  - [x] Define language-neutral `public_encode(id, key) -> string`.
+  - [x] Define language-neutral `public_decode(text, key) -> Gid128`.
+- [x] Create `spec/test-vectors.json`.
+  - [x] Include known timestamp vectors.
+  - [x] Include known tail vectors.
+  - [x] Include expected 16-byte hex values.
+  - [x] Include expected 22-character text values.
+  - [x] Include timestamp decode vectors.
+  - [x] Include sort order vectors.
+  - [x] Include invalid input vectors.
+  - [x] Include clock rollback vectors.
+  - [x] Include overflow vectors.
+  - [x] Include public encode/decode vectors.
+  - [x] Include boundary timestamp vectors.
+  - [x] Include zero tail and max tail vectors.
+  - [x] Include malformed key vectors.
+
+## 3. Future Reference Rust Core
+
+- [ ] Start this only after JS/TS implementation and test vectors are stable.
+- [ ] Create `crates/gid128-core`.
+  - [ ] Define `Gid128` type.
+  - [ ] Store bytes internally as `[u8; 16]`.
+  - [ ] Implement `new()`.
+  - [ ] Implement monotonic generator state.
+  - [ ] Implement clock rollback behavior.
+  - [ ] Implement tail overflow wait behavior.
+  - [ ] Implement random 80-bit tail generation.
+  - [ ] Implement random positive increment generation.
+  - [ ] Implement `parse()`.
+  - [ ] Implement `from_bytes()`.
+  - [ ] Implement `from_hex()`.
+  - [ ] Implement `to_bytes()`.
+  - [ ] Implement `to_hex()`.
+  - [ ] Implement `to_string()`.
+  - [ ] Implement `to_uuid_string()`.
+  - [ ] Implement `timestamp_ms()`.
+  - [ ] Implement ordering traits.
+  - [ ] Implement serde support behind feature flag.
+  - [ ] Implement no-std support if feasible.
+- [ ] Implement Base64Sort in Rust.
+  - [ ] Encode exactly 16 bytes to 22 characters.
+  - [ ] Decode exactly 22 characters to 16 bytes.
+  - [ ] Reject invalid length.
+  - [ ] Reject invalid characters.
+  - [ ] Reject padding.
+  - [ ] Preserve sort order.
+  - [ ] Add constant-time lookup where practical.
+- [ ] Implement `gid_x` public projection.
+  - [ ] Add AES-256 single-block encryption.
+  - [ ] Add AES-256 single-block decryption.
+  - [ ] Accept only 32-byte keys.
+  - [ ] Return 22-character Base64Sort output.
+  - [ ] Decode `gid_x` back to canonical `Gid128`.
+  - [ ] Add key identifier design if key rotation is supported in v0.3+.
+- [ ] Add Rust core tests.
+  - [ ] Run all spec test vectors.
+  - [ ] Test text round trips.
+  - [ ] Test bytes round trips.
+  - [ ] Test hex round trips.
+  - [ ] Test timestamp extraction.
+  - [ ] Test ordering.
+  - [ ] Test monotonic generation in same millisecond.
+  - [ ] Test clock rollback.
+  - [ ] Test tail overflow.
+  - [ ] Test invalid parse cases.
+  - [ ] Test public encode/decode round trips.
+  - [ ] Test wrong key behavior.
+  - [ ] Test thread safety.
+
+## 4. CLI
+
+- [ ] Create `crates/gid128-cli`.
+  - [ ] Add `gid128 new`.
+  - [ ] Add `gid128 parse <text>`.
+  - [ ] Add `gid128 to-hex <text>`.
+  - [ ] Add `gid128 from-hex <hex>`.
+  - [ ] Add `gid128 timestamp <text>`.
+  - [ ] Add `gid128 public-encode <text> --key env:GID128_KEY`.
+  - [ ] Add `gid128 public-decode <text> --key env:GID128_KEY`.
+  - [ ] Add JSON output mode.
+  - [ ] Add quiet output mode.
+  - [ ] Add helpful error messages.
+  - [ ] Add shell completion generation.
+- [ ] Add CLI tests.
+  - [ ] Test every command.
+  - [ ] Test invalid inputs.
+  - [ ] Test environment key loading.
+  - [ ] Test JSON output.
+  - [ ] Test stdout and stderr behavior.
+
+## 5. Future C ABI And FFI
+
+- [ ] Start this only after JS/TS implementation and test vectors are stable.
+- [ ] Create `crates/gid128-ffi`.
+  - [ ] Expose `gid128_new(uint8_t out[16])`.
+  - [ ] Expose `gid128_parse(const char* text, uint8_t out[16])`.
+  - [ ] Expose `gid128_format(const uint8_t id[16], char out[23])`.
+  - [ ] Expose `gid128_timestamp_ms(const uint8_t id[16])`.
+  - [ ] Expose `gid128_public_encode(const uint8_t id[16], const uint8_t key[32], char out[23])`.
+  - [ ] Expose `gid128_public_decode(const char* text, const uint8_t key[32], uint8_t out[16])`.
+  - [ ] Define stable integer error codes.
+  - [ ] Define null pointer handling.
+  - [ ] Define output buffer requirements.
+  - [ ] Generate C header file.
+  - [ ] Build static library.
+  - [ ] Build dynamic library.
+- [ ] Add FFI tests.
+  - [ ] Add C integration tests.
+  - [ ] Add header compile test.
+  - [ ] Add ABI compatibility check.
+  - [ ] Add memory safety checks with sanitizer where available.
+
+## 6. Future WASM
+
+- [ ] Start this only after JS/TS implementation and test vectors are stable.
+- [ ] Create `crates/gid128-wasm`.
+  - [ ] Build browser-compatible WASM.
+  - [ ] Build Node-compatible WASM.
+  - [ ] Build Deno-compatible WASM.
+  - [ ] Build Bun-compatible WASM.
+  - [ ] Build Cloudflare Workers-compatible WASM.
+  - [ ] Expose `new()`.
+  - [ ] Expose `parse()`.
+  - [ ] Expose `fromBytes()`.
+  - [ ] Expose `fromHex()`.
+  - [ ] Expose `toString()`.
+  - [ ] Expose `toBytes()`.
+  - [ ] Expose `toHex()`.
+  - [ ] Expose `timestampMs()`.
+  - [ ] Expose `publicEncode()`.
+  - [ ] Expose `publicDecode()`.
+- [ ] Add WASM tests.
+  - [ ] Test browser runtime.
+  - [ ] Test Node runtime.
+  - [ ] Test Deno runtime.
+  - [ ] Test Bun runtime.
+  - [ ] Test Cloudflare Workers style runtime.
+  - [ ] Test conformance vectors.
+
+## 7. Priority JavaScript And TypeScript Package
+
+- [x] Create `packages/js`.
+  - [x] Publish package as `@gid128/core`.
+  - [x] Provide TypeScript source.
+  - [x] Provide ESM build.
+  - [x] Keep CommonJS build out of v0.1 unless users require it.
+  - [x] Keep separate browser build out of v0.1; ESM source remains browser-compatible.
+  - [x] Provide Node build.
+  - [x] Provide type definitions.
+  - [x] Export `gid()`.
+  - [x] Export `Gid128`.
+  - [x] Export `parse()`.
+  - [x] Export `publicEncode()`.
+  - [x] Export `publicDecode()`.
+  - [x] Export UUID-style compatibility helpers for all UUID versions.
+  - [x] Support `Uint8Array(16)` bytes.
+  - [x] Support `number | bigint` timestamp where appropriate.
+  - [x] Use pure TypeScript first, not WASM-backed implementation.
+  - [x] Add runtime crypto abstraction for Node and browser.
+  - [x] Add deterministic test hooks for timestamp, tail, and increment generation.
+  - [x] Add package README with JS/TS quickstart.
+  - [x] Add API docs covering TypeScript declarations.
+- [x] Add JS tests.
+  - [x] Run spec conformance vectors.
+  - [x] Test Node.
+  - [x] Document browser runtime as non-blocking for backend-first v0.1.
+  - [x] Defer Deno runtime test until Deno is installed or Deno support becomes release scope.
+  - [x] Test Bun.
+  - [x] Test TypeScript types.
+  - [x] Test package exports.
+  - [x] Package is marked side-effect free for tree shaking.
+  - [x] Test byte packing and unpacking.
+  - [x] Test Base64Sort encode/decode.
+  - [x] Test invalid text inputs.
+  - [x] Test invalid byte inputs.
+  - [x] Test invalid hex inputs.
+  - [x] Test timestamp extraction.
+  - [x] Test same-millisecond monotonic generation.
+  - [x] Test clock rollback behavior.
+  - [x] Test tail overflow behavior.
+  - [x] Test `gid_x` public encode/decode.
+  - [x] Test wrong key behavior.
+  - [x] Test UUID-style compatibility helpers.
+  - [x] Test collision smoke scenarios.
+  - [x] Test binary sort equals text sort.
+  - [x] Test generated package output before release.
+- [x] Add JS performance benchmarks.
+  - [x] Benchmark ID generation.
+  - [x] Benchmark text parsing.
+  - [x] Benchmark text formatting.
+  - [x] Benchmark byte conversion.
+  - [x] Benchmark hex conversion.
+  - [x] Benchmark timestamp extraction.
+  - [x] Benchmark public encode.
+  - [x] Benchmark public decode.
+  - [x] Compare ID generation against latest/current maintained UUIDv7 implementation at benchmark time.
+  - [x] Record UUIDv4 generation separately as a native-random baseline.
+  - [x] Compare ID generation against NanoID, ULID, KSUID, CUID, CUID2, and XID at benchmark time.
+  - [x] Record GID-128 ops/sec.
+  - [x] Record UUID ops/sec.
+  - [x] Record relative speed ratio.
+  - [x] Record runtime name and version.
+  - [x] Record UUID package name and version.
+  - [x] Record benchmark date.
+  - [x] Record hardware and OS.
+  - [x] Fail release readiness if `gid()` is slower than UUIDv7 generation.
+  - [x] Fail release readiness if `gid()` is not fastest overall among measured libraries.
+  - [x] Compare against ULID.
+  - [x] Compare against NanoID.
+
+## 8. Python Package
+
+- [ ] Create `packages/python`.
+  - [ ] Publish package as `gid128`.
+  - [ ] Provide Python API `gid()`.
+  - [ ] Provide Python API `parse()`.
+  - [ ] Provide Python API `public_encode()`.
+  - [ ] Provide Python API `public_decode()`.
+  - [ ] Provide `Gid128.text`.
+  - [ ] Provide `Gid128.bytes`.
+  - [ ] Provide `Gid128.hex`.
+  - [ ] Provide `Gid128.timestamp_ms`.
+  - [ ] Decide pure Python vs Rust extension vs FFI implementation.
+  - [ ] Build wheels for Linux.
+  - [ ] Build wheels for macOS.
+  - [ ] Build wheels for Windows.
+- [ ] Add Python tests.
+  - [ ] Run spec conformance vectors.
+  - [ ] Test CPython supported versions.
+  - [ ] Test PyPy if supported.
+  - [ ] Test package installation from wheel.
+  - [ ] Test type hints.
+
+## 9. Go Package
+
+- [ ] Create `packages/go`.
+  - [ ] Publish module as `github.com/gid128/gid128-go`.
+  - [ ] Implement `New()`.
+  - [ ] Implement `Parse()`.
+  - [ ] Implement `FromBytes()`.
+  - [ ] Implement `FromHex()`.
+  - [ ] Implement `String()`.
+  - [ ] Implement `Bytes()`.
+  - [ ] Implement `Hex()`.
+  - [ ] Implement `TimestampMS()`.
+  - [ ] Implement `PublicEncode()`.
+  - [ ] Implement `PublicDecode()`.
+  - [ ] Decide pure Go vs cgo implementation.
+- [ ] Add Go tests.
+  - [ ] Run spec conformance vectors.
+  - [ ] Test race detector.
+  - [ ] Test benchmarks.
+  - [ ] Test module examples.
+
+## 10. Java And Kotlin Package
+
+- [ ] Create `packages/java`.
+  - [ ] Publish Maven package as `io.gid128:gid128`.
+  - [ ] Implement `Gid128.newId()`.
+  - [ ] Implement `Gid128.parse()`.
+  - [ ] Implement `Gid128.fromBytes()`.
+  - [ ] Implement `Gid128.fromHex()`.
+  - [ ] Implement `toString()`.
+  - [ ] Implement `toBytes()`.
+  - [ ] Implement `toHex()`.
+  - [ ] Implement `timestampMs()`.
+  - [ ] Implement `publicEncode()`.
+  - [ ] Implement `publicDecode()`.
+  - [ ] Provide Kotlin-friendly extensions.
+- [ ] Add Java/Kotlin tests.
+  - [ ] Run spec conformance vectors.
+  - [ ] Test JVM supported versions.
+  - [ ] Test Kotlin usage.
+  - [ ] Test Maven publishing metadata.
+
+## 11. .NET Package
+
+- [ ] Create `packages/dotnet`.
+  - [ ] Publish NuGet package as `Gid128`.
+  - [ ] Implement `Gid128.New()`.
+  - [ ] Implement `Gid128.Parse()`.
+  - [ ] Implement `Gid128.FromBytes()`.
+  - [ ] Implement `Gid128.FromHex()`.
+  - [ ] Implement `ToString()`.
+  - [ ] Implement `ToBytes()`.
+  - [ ] Implement `ToHex()`.
+  - [ ] Implement `TimestampMs`.
+  - [ ] Implement `PublicEncode()`.
+  - [ ] Implement `PublicDecode()`.
+  - [ ] Add System.Text.Json converter.
+  - [ ] Add Entity Framework Core value converter.
+- [ ] Add .NET tests.
+  - [ ] Run spec conformance vectors.
+  - [ ] Test supported target frameworks.
+  - [ ] Test JSON converter.
+  - [ ] Test EF Core converter.
+
+## 12. Additional Language Packages
+
+- [ ] Create PHP package.
+  - [ ] Implement public API.
+  - [ ] Add Composer metadata.
+  - [ ] Add conformance tests.
+- [ ] Create Ruby package.
+  - [ ] Implement public API.
+  - [ ] Add gem metadata.
+  - [ ] Add conformance tests.
+- [ ] Create Swift package.
+  - [ ] Implement public API.
+  - [ ] Add Swift Package Manager metadata.
+  - [ ] Add conformance tests.
+- [ ] Create Dart package.
+  - [ ] Implement public API.
+  - [ ] Add pub.dev metadata.
+  - [ ] Add conformance tests.
+- [ ] Create Elixir package.
+  - [ ] Implement public API.
+  - [ ] Add Hex metadata.
+  - [ ] Add conformance tests.
+- [ ] Validate FFI compatibility for additional languages.
+  - [ ] C.
+  - [ ] C++.
+  - [ ] Zig.
+  - [ ] Ruby FFI.
+  - [ ] PHP FFI.
+  - [ ] Lua FFI.
+  - [ ] R native extension.
+  - [ ] Elixir / Erlang NIF.
+  - [ ] Swift C interop.
+  - [ ] Kotlin/Native C interop.
+
+## 13. Database Support
+
+- [ ] Create PostgreSQL docs and examples.
+  - [ ] Binary `BYTEA` primary key schema.
+  - [ ] Text `CHAR(22)` fallback schema.
+  - [ ] Timestamp extraction function.
+  - [ ] Index locality notes.
+  - [ ] Migration guide from UUID.
+- [ ] Create MySQL / MariaDB docs and examples.
+  - [ ] Binary `BINARY(16)` primary key schema.
+  - [ ] Text `CHAR(22) CHARACTER SET ascii COLLATE ascii_bin` fallback schema.
+  - [ ] Timestamp extraction example.
+  - [ ] Index locality notes.
+- [ ] Create SQLite docs and examples.
+  - [ ] Binary `BLOB` primary key schema.
+  - [ ] Text fallback schema.
+  - [ ] Timestamp extraction example.
+- [ ] Create SQL Server docs and examples.
+  - [ ] `BINARY(16)` schema.
+  - [ ] `CHAR(22)` fallback schema.
+  - [ ] Timestamp extraction example.
+- [ ] Create Oracle docs and examples.
+  - [ ] `RAW(16)` schema.
+  - [ ] `CHAR(22)` fallback schema.
+- [ ] Create MongoDB docs and examples.
+  - [ ] BSON Binary `_id` example.
+  - [ ] String fallback example.
+  - [ ] Optional `public_id` field guidance.
+- [ ] Create DynamoDB docs and examples.
+  - [ ] Binary partition/sort key example.
+  - [ ] String fallback example.
+- [ ] Create Redis docs and examples.
+  - [ ] Binary-safe key guidance.
+  - [ ] Text key guidance.
+- [ ] Create analytics database docs.
+  - [ ] ClickHouse.
+  - [ ] BigQuery.
+  - [ ] Snowflake.
+  - [ ] DuckDB.
+  - [ ] Elasticsearch / OpenSearch.
+
+## 14. ORM And Framework Adapters
+
+- [ ] Create Prisma adapter.
+  - [ ] Generate before insert.
+  - [ ] Store as binary.
+  - [ ] Serialize as 22-character string in JSON.
+  - [ ] Parse from route params.
+  - [ ] Support optional `gid_x` public encoding.
+- [ ] Create Drizzle adapter.
+  - [ ] Add column helpers.
+  - [ ] Add parse/serialize helpers.
+  - [ ] Add conformance tests.
+- [ ] Create TypeORM adapter.
+  - [ ] Add value transformer.
+  - [ ] Add examples.
+  - [ ] Add conformance tests.
+- [ ] Create Sequelize adapter.
+  - [ ] Add model field helper.
+  - [ ] Add examples.
+  - [ ] Add conformance tests.
+- [ ] Create SQLAlchemy adapter.
+  - [ ] Add custom type.
+  - [ ] Add model examples.
+  - [ ] Add conformance tests.
+- [ ] Create Django ORM adapter.
+  - [ ] Add custom field.
+  - [ ] Add serializer support.
+  - [ ] Add conformance tests.
+- [ ] Create GORM adapter.
+  - [ ] Add type support.
+  - [ ] Add hooks.
+  - [ ] Add conformance tests.
+- [ ] Create Hibernate / JPA adapter.
+  - [ ] Add AttributeConverter.
+  - [ ] Add examples.
+  - [ ] Add conformance tests.
+- [ ] Create Entity Framework Core adapter.
+  - [ ] Add ValueConverter.
+  - [ ] Add examples.
+  - [ ] Add conformance tests.
+- [ ] Create Ecto adapter.
+  - [ ] Add custom type.
+  - [ ] Add examples.
+  - [ ] Add conformance tests.
+- [ ] Create ActiveRecord adapter.
+  - [ ] Add type support.
+  - [ ] Add examples.
+  - [ ] Add conformance tests.
+- [ ] Create Laravel Eloquent adapter.
+  - [ ] Add cast.
+  - [ ] Add model helper.
+  - [ ] Add conformance tests.
+- [ ] Create Rust ORM adapters.
+  - [ ] Diesel.
+  - [ ] SeaORM.
+  - [ ] SQLx examples.
+
+## 15. Conformance Test System
+
+- [ ] Build shared conformance runner.
+  - [ ] Load `spec/test-vectors.json`.
+  - [ ] Verify parse behavior.
+  - [ ] Verify format behavior.
+  - [ ] Verify timestamp extraction.
+  - [ ] Verify sort behavior.
+  - [ ] Verify invalid input behavior.
+  - [ ] Verify public encode/decode behavior.
+  - [ ] Emit machine-readable result reports.
+- [ ] Add per-language conformance tests.
+  - [ ] Rust.
+  - [ ] JavaScript / TypeScript.
+  - [ ] Python.
+  - [ ] Go.
+  - [ ] Java / Kotlin.
+  - [ ] .NET.
+  - [ ] PHP.
+  - [ ] Ruby.
+  - [ ] Swift.
+  - [ ] Dart.
+  - [ ] Elixir.
+- [ ] Add cross-language compatibility tests.
+  - [ ] Generate ID in Rust and parse in every language.
+  - [ ] Generate ID in JS and parse in every language.
+  - [ ] Generate ID in Python and parse in every language.
+  - [ ] Encode `gid_x` in Rust and decode in every language.
+  - [ ] Encode `gid_x` in JS and decode in every language.
+  - [ ] Encode `gid_x` in Python and decode in every language.
+
+## 16. Property, Fuzz, Collision, And Sort Tests
+
+- [ ] Add property tests.
+  - [ ] Bytes round trip always succeeds for valid IDs.
+  - [ ] Text round trip always succeeds for valid IDs.
+  - [ ] Hex round trip always succeeds for valid IDs.
+  - [ ] Text sort equals byte sort.
+  - [ ] Timestamp extraction equals packed timestamp.
+  - [ ] Public encode/decode round trip succeeds with same key.
+- [ ] Add fuzz tests.
+  - [ ] Fuzz text decoder.
+  - [ ] Fuzz hex decoder.
+  - [ ] Fuzz public decoder.
+  - [ ] Fuzz FFI boundaries.
+  - [ ] Fuzz CLI inputs.
+- [ ] Add collision tests.
+  - [ ] Single-thread generation.
+  - [ ] Multi-thread generation.
+  - [ ] Multi-process generation.
+  - [ ] Simulated distributed generation.
+  - [ ] High-volume same-millisecond generation.
+- [ ] Add sort tests.
+  - [ ] IDs generated over time sort chronologically.
+  - [ ] Same-generator same-millisecond IDs sort by generation order.
+  - [ ] Clock rollback IDs remain monotonic for the generator.
+  - [ ] Text and binary sorted orders match.
+- [ ] Add clock rollback tests.
+  - [ ] Small rollback.
+  - [ ] Large rollback.
+  - [ ] Repeated rollback.
+  - [ ] Rollback followed by normal time recovery.
+- [ ] Add overflow tests.
+  - [ ] Tail near max.
+  - [ ] Tail max.
+  - [ ] Wait until next millisecond.
+  - [ ] Recovery after wait.
+
+## 17. Benchmarks
+
+- [ ] Add benchmark suite.
+  - [ ] Generate benchmark.
+  - [ ] Parse benchmark.
+  - [ ] Format benchmark.
+  - [ ] Timestamp extraction benchmark.
+  - [ ] Public encode benchmark.
+  - [ ] Public decode benchmark.
+  - [ ] DB insert locality benchmark.
+- [ ] Add comparison benchmarks.
+  - [ ] Latest/current maintained UUIDv7 implementation at benchmark time.
+  - [ ] UUIDv4 implementation as a separately reported baseline.
+  - [ ] Record UUID package names and versions.
+  - [ ] Gate release on faster GID-128 ID creation than UUIDv7 in the same runtime.
+  - [ ] ULID.
+  - [ ] SCRU128.
+  - [ ] NanoID.
+  - [ ] KSUID.
+- [ ] Publish benchmark methodology.
+  - [ ] Hardware details.
+  - [ ] Runtime versions.
+  - [ ] Package versions.
+  - [ ] Benchmark date.
+  - [ ] Sample sizes.
+  - [ ] Statistical summary.
+  - [ ] Known limitations.
+
+## 18. Documentation
+
+- [ ] Write core docs.
+  - [ ] Introduction.
+  - [ ] Why GID-128.
+  - [ ] When to use `gid_s`.
+  - [ ] When to use `gid_x`.
+  - [ ] Storage recommendations.
+  - [ ] Security model.
+  - [ ] API reference.
+  - [ ] CLI reference.
+  - [ ] FAQ.
+- [ ] Write language quickstarts.
+  - [ ] Rust.
+  - [ ] JavaScript / TypeScript.
+  - [ ] Python.
+  - [ ] Go.
+  - [ ] Java / Kotlin.
+  - [ ] .NET.
+  - [ ] PHP.
+  - [ ] Ruby.
+  - [ ] Swift.
+  - [ ] Dart.
+  - [ ] Elixir.
+- [ ] Write database guides.
+  - [ ] PostgreSQL.
+  - [ ] MySQL / MariaDB.
+  - [ ] SQLite.
+  - [ ] SQL Server.
+  - [ ] Oracle.
+  - [ ] MongoDB.
+  - [ ] DynamoDB.
+  - [ ] Redis.
+  - [ ] ClickHouse.
+  - [ ] BigQuery.
+  - [ ] Snowflake.
+  - [ ] DuckDB.
+- [ ] Write migration guides.
+  - [ ] From UUIDv4.
+  - [ ] From UUIDv7.
+  - [ ] From ULID.
+  - [ ] From KSUID.
+  - [ ] From NanoID.
+  - [ ] From database auto-increment IDs.
+  - [x] Write examples.
+  - [x] Node.js example.
+  - [x] Browser Vite example.
+  - [ ] REST API example.
+  - [ ] GraphQL API example.
+  - [ ] Next.js example.
+  - [ ] FastAPI example.
+  - [ ] Go HTTP server example.
+  - [ ] Spring Boot example.
+  - [ ] ASP.NET Core example.
+  - [ ] Laravel example.
+  - [ ] Rails example.
+
+## 19. Local Quality Gates
+
+- [x] Do not add GitHub Actions, CI/CD workflows, or automated publishing.
+- [x] Add local validation commands.
+  - [x] Local JS test command.
+  - [x] Local JS package build command.
+  - [x] Local JS benchmark command.
+  - [x] Defer local browser compatibility command; local Chrome headless was not reliable in this environment.
+  - [ ] Local docs check command.
+  - [x] Local package tarball inspection command.
+  - [x] Local Node example command.
+  - [x] Local browser example build command.
+- [x] Document manual test environments.
+  - [x] Local macOS test result.
+  - [x] Local Node version.
+  - [x] Local package manager version.
+  - [x] Bun runtime version tested manually.
+  - [x] Browser runtime verification documented as deferred/non-blocking for backend-first v0.1.
+  - [ ] Optional Linux result if tested manually.
+  - [ ] Optional Windows result if tested manually.
+- [x] Add local quality gates.
+  - [x] Formatting gate deferred until formatter is added.
+  - [x] Linting gate deferred until linter is added.
+  - [x] Unit tests must pass.
+  - [x] Conformance tests must pass.
+  - [x] Property-style and collision smoke tests must pass.
+  - [x] Security audit must pass.
+  - [x] Package build must pass.
+  - [x] Documentation link gate deferred until docs tooling is added.
+
+## 20. Release Plan
+
+- [x] Prepare v0.1.
+  - [x] JS/TS package.
+  - [x] Pure TypeScript implementation.
+  - [x] Node runtime support.
+  - [x] Browser-compatible Web Crypto code path.
+  - [x] Browser runtime verification deferred; not a backend-first v0.1 blocker.
+  - [x] Type declarations.
+  - [x] `spec.md`.
+  - [x] `encoding.md`.
+  - [x] `security.md`.
+  - [x] `api.md`.
+  - [x] Test vectors.
+  - [x] JS conformance tests.
+  - [x] JS unit tests.
+  - [x] JS line coverage gate reaches 100%.
+  - [x] JS property-style invariant tests.
+  - [x] JS sort tests.
+  - [x] JS collision smoke tests.
+  - [x] JS performance benchmarks.
+  - [x] JS generation benchmark proves faster ID creation than current UUIDv7 generation.
+  - [x] JS generation benchmark proves fastest ID creation among measured competitor libraries.
+  - [x] JS benchmark report includes ops/sec, speed ratio, runtime version, package versions, hardware, and date.
+  - [x] JS benchmark report saved to `bench-results/latest-js-node.json`.
+  - [x] JS package README and examples.
+- [ ] Prepare v0.2.
+  - [ ] CLI.
+  - [ ] PostgreSQL docs.
+  - [ ] MySQL docs.
+  - [ ] SQLite docs.
+  - [ ] Prisma adapter.
+  - [ ] Drizzle adapter.
+  - [ ] TypeORM adapter.
+  - [ ] JS/TS package hardening from early usage.
+- [ ] Prepare v0.3.
+  - [ ] Rust core.
+  - [ ] Python package.
+  - [ ] Go package.
+  - [ ] Cross-language conformance runner.
+  - [ ] SQLAlchemy adapter.
+- [ ] Prepare v0.4.
+  - [ ] Java / Kotlin package.
+  - [ ] .NET package.
+  - [ ] PHP package.
+  - [ ] Ruby package.
+  - [ ] WASM package.
+  - [ ] Docker test matrix.
+  - [ ] Expanded benchmark suite.
+- [ ] Prepare v0.5.
+  - [ ] MongoDB docs.
+  - [ ] Redis docs.
+  - [ ] ClickHouse docs.
+  - [ ] BigQuery docs.
+  - [ ] Snowflake docs.
+  - [ ] DynamoDB docs.
+  - [ ] Additional ORM adapters.
+  - [ ] `gid_x` key rotation support.
+- [ ] Prepare v1.0.
+  - [ ] Stable spec.
+  - [ ] Stable conformance test suite.
+  - [ ] Stable language compatibility matrix.
+  - [ ] Security review.
+  - [ ] Fuzz testing report.
+  - [ ] Benchmark report.
+  - [ ] Release notes.
+  - [ ] Migration guarantees.
+
+## 21. Manual Publishing And Distribution
+
+- [ ] Reserve package names where possible.
+  - [ ] npm.
+  - [ ] crates.io.
+  - [ ] PyPI.
+  - [ ] Go module path.
+  - [ ] Maven Central.
+  - [ ] NuGet.
+  - [ ] Packagist.
+  - [ ] RubyGems.
+  - [ ] Swift Package Index.
+  - [ ] pub.dev.
+  - [ ] Hex.
+- [x] Prepare manual npm publishing checklist.
+  - [x] Confirm package name.
+  - [x] Confirm package version.
+  - [x] Confirm package files.
+  - [x] Run local full test command.
+  - [x] Run local benchmark command.
+  - [x] Run local package build command.
+  - [x] Run `npm pack` locally.
+  - [x] Inspect generated package tarball.
+  - [x] Install generated tarball in a temporary project.
+  - [x] Run smoke test from installed tarball.
+  - [ ] Manually publish to npm only after testing is complete.
+- [x] Defer publishing to other registries until those language packages are complete.
+  - [x] crates.io manual publishing later.
+  - [x] PyPI manual publishing later.
+  - [x] Maven Central manual publishing later.
+  - [x] NuGet manual publishing later.
+  - [x] Other registry manual publishing later.
+
+## 22. Security Review
+
+- [x] Review random number generation.
+  - [x] JS / browser.
+  - [x] Node.
+  - [ ] Defer Rust.
+  - [ ] Defer Python.
+  - [ ] Defer Go.
+  - [ ] Defer JVM.
+  - [ ] Defer .NET.
+  - [ ] Defer other languages.
+- [x] Review AES usage.
+  - [x] Confirm AES-256 block encryption semantics.
+  - [x] Confirm no IV is required for the single-block PRP design.
+  - [x] Confirm no accidental ECB multi-block misuse.
+  - [x] Confirm key length validation.
+  - [x] Confirm wrong-key behavior is documented.
+- [x] Review public ID model.
+  - [x] Confirm `gid_x` is reversible by server.
+  - [x] Confirm `gid_x` cannot be generated without key.
+  - [x] Confirm `gid_x` hides timestamp.
+  - [x] Confirm `gid_x` is not sortable.
+  - [x] Confirm `gid_s` remains the database identity.
+- [x] Review side-channel risks.
+  - [x] Decoder lookup behavior.
+  - [x] Error messages.
+  - [x] Timing behavior where practical.
+  - [x] Defer FFI boundary validation.
+- [x] Review documentation claims.
+  - [x] Avoid "zero collision".
+  - [x] Avoid "impossible to guess".
+  - [x] Avoid "military-grade".
+  - [x] Avoid "solves all ID problems".
+
+## 23. Acceptance Criteria
+
+- [x] A developer can generate a GID-128 ID in JavaScript / TypeScript.
+- [x] A developer can install and use `@gid128/core`.
+- [x] The JS/TS implementation passes the shared conformance test vectors.
+- [x] `gid_s` text length is always exactly 22 characters.
+- [x] `gid_x` text length is always exactly 22 characters.
+- [x] Text sort order matches binary sort order.
+- [x] Timestamp extraction works in JS/TS and is locked by vectors for future languages.
+- [x] Clock rollback remains monotonic per generator.
+- [x] Tail overflow behavior is tested.
+- [x] Public encode/decode round trip works with a valid 32-byte key.
+- [x] Public decode with wrong key does not silently claim authenticity.
+- [x] JS/TS tests cover Node, Bun, and browser-compatible code paths; real browser runtime is deferred as non-blocking.
+- [x] JS/TS type tests pass.
+- [x] JS/TS coverage tests pass with 100% line coverage.
+- [x] JS/TS performance benchmarks exist.
+- [x] JS/TS `gid()` generation is faster than current UUIDv7 generation in the same JS runtime.
+- [x] JS/TS `gid()` generation is fastest among measured competitor libraries in the same JS runtime.
+- [x] JS/TS benchmark metrics include GID-128 ops/sec, UUID ops/sec, relative speed, runtime version, package versions, hardware, and date.
+- [x] Local JS/TS validation commands pass before any manual npm publish.
+- [x] JS/TS package artifacts are reproducible enough for npm distribution.
+- [x] Documentation clearly explains when to use `gid_s` and when to use `gid_x`.
+- [x] Documentation maps UUID features and all UUID versions to GID-128 equivalents.
+
+## 24. Recommended Execution Order
+
+- [x] Phase 1: Lock JS/TS-first project direction.
+  - [x] Keep `base-idea.md` as the source of truth.
+  - [x] Confirm v0.1 scope is only `@gid128/core`, spec slices, vectors, tests, benchmarks, local validation, and npm-ready packaging.
+  - [x] Defer Rust, Python, Go, JVM, .NET, FFI, WASM, DB adapters, and ORM adapters until after JS/TS is complete.
+- [x] Phase 2: Create JS/TS-focused spec baseline.
+  - [x] Complete `spec/spec.md`.
+  - [x] Complete `spec/encoding.md`.
+  - [x] Complete `spec/security.md`.
+  - [x] Complete `spec/api.md`.
+  - [x] Complete the first `spec/test-vectors.json` for JS/TS.
+  - [x] Keep `spec/db-storage.md` as draft only if needed for docs language.
+- [x] Phase 3: Build `@gid128/core`.
+  - [x] Create `packages/js`.
+  - [x] Configure TypeScript build.
+  - [x] Configure ESM package output.
+  - [x] Implement byte layout and packing.
+  - [x] Implement Base64Sort encode/decode.
+  - [x] Implement `Gid128`.
+  - [x] Implement `gid()`.
+  - [x] Implement `parse()`.
+  - [x] Implement `fromBytes()`.
+  - [x] Implement `fromHex()`.
+  - [x] Implement `toString()`.
+  - [x] Implement `toBytes()`.
+  - [x] Implement `toHex()`.
+  - [x] Implement `timestampMs()`.
+  - [x] Implement monotonic generator behavior.
+  - [x] Implement clock rollback behavior.
+  - [x] Implement tail overflow behavior.
+  - [x] Implement `publicEncode()`.
+  - [x] Implement `publicDecode()`.
+  - [x] Add Node crypto support.
+  - [x] Add browser Web Crypto support.
+- [x] Phase 4: Test JS/TS end to end.
+  - [x] Complete unit tests.
+  - [x] Complete conformance vector tests.
+  - [x] Complete property-style invariant tests.
+  - [x] Complete sort-order tests.
+  - [x] Complete collision smoke tests.
+  - [x] Complete clock rollback tests.
+  - [x] Complete overflow tests.
+  - [x] Complete public encode/decode tests.
+  - [x] Complete wrong-key behavior tests.
+  - [x] Complete type tests.
+  - [x] Complete package export tests.
+  - [x] Complete Node runtime tests.
+  - [x] Defer real browser-runtime tests as non-blocking for backend-first v0.1.
+- [x] Phase 5: Benchmark and harden JS/TS.
+  - [x] Complete generation benchmark.
+  - [x] Complete parse benchmark.
+  - [x] Complete format benchmark.
+  - [x] Complete byte conversion benchmark.
+  - [x] Complete timestamp extraction benchmark.
+  - [x] Complete public encode benchmark.
+  - [x] Complete public decode benchmark.
+  - [x] Compare ID generation with latest/current maintained UUIDv7 implementation at benchmark time.
+  - [x] Record UUIDv4 generation separately as a native-random baseline.
+  - [x] Record GID-128 ops/sec.
+  - [x] Record UUID ops/sec.
+  - [x] Record relative speed ratio.
+  - [x] Record runtime name and version.
+  - [x] Record UUID package name and version.
+  - [x] Record benchmark date.
+  - [x] Record hardware and OS.
+  - [x] Treat slower-than-UUIDv7 generation as a release blocker.
+  - [x] Compare with ULID.
+  - [x] Compare with NanoID.
+  - [x] Review random generation behavior.
+  - [x] Review AES usage.
+  - [x] Review documentation claims.
+- [x] Phase 6: Package and document JS/TS.
+  - [x] Write `packages/js/README.md`.
+  - [x] Write root README JS/TS quickstart.
+  - [x] Add API documentation.
+  - [x] Add examples for Node.
+  - [x] Add examples for browser-compatible usage.
+  - [x] Add npm package metadata.
+  - [x] Test packed npm artifact locally.
+  - [x] Add local JS/TS validation script.
+  - [x] Prepare v0.1 release notes.
+- [x] Phase 7: Manual publish readiness for JS/TS v0.1.
+  - [ ] Reserve or verify npm package name.
+  - [x] Run full local validation.
+  - [x] Run local performance benchmarks.
+  - [x] Run `npm pack`.
+  - [x] Inspect package tarball.
+  - [x] Install tarball in a temporary project.
+  - [x] Run smoke test from temporary project.
+  - [x] Package is ready for manual npm publish after npm name/account verification.
+- [ ] Phase 8: Repeat same standard for next language.
+  - [ ] Choose next target language after JS/TS is complete.
+  - [ ] Reuse the JS/TS conformance vectors.
+  - [ ] Implement the next package without changing the standard.
+  - [ ] Add cross-language compatibility tests.
+- [ ] Phase 9: Later ecosystem expansion.
+  - [ ] Complete CLI.
+  - [ ] Complete Rust reference core.
+  - [ ] Complete Python package.
+  - [ ] Complete Go package.
+  - [ ] Complete Java / Kotlin package.
+  - [ ] Complete .NET package.
+  - [ ] Complete FFI.
+  - [ ] Complete WASM.
+  - [ ] Complete database docs.
+  - [ ] Complete ORM adapters.
+  - [ ] Track v0.2, v0.3, v0.4, v0.5, and v1.0 milestones.

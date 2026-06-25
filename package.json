@@ -1,0 +1,21 @@
+{
+  "name": "gid128-workspace",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "npm run build -w @gid128/core",
+    "test": "npm run test -w @gid128/core",
+    "test:coverage": "npm run test:coverage -w @gid128/core",
+    "test:types": "npm run test:types -w @gid128/core",
+    "bench": "npm run bench -w @gid128/core",
+    "pack:check": "rm -rf ./dist-pack && mkdir -p ./dist-pack && npm pack -w @gid128/core --pack-destination ./dist-pack",
+    "smoke:pack": "node scripts/smoke-pack.mjs",
+    "test:bun": "bun scripts/bun-smoke.mjs",
+    "example:node": "npm run build && node examples/nodejs/basic.mjs",
+    "example:browser": "npm run build && npm install --prefix examples/browser-vite && npm run dev --prefix examples/browser-vite",
+    "validate": "npm run build && npm run test && npm run test:coverage && npm run test:types && npm run bench && npm run pack:check && npm run smoke:pack"
+  },
+  "workspaces": [
+    "packages/js"
+  ]
+}

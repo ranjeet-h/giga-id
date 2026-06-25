@@ -1,0 +1,84 @@
+{
+  "version": "draft-0",
+  "alphabet": "-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz",
+  "valid": [
+    {
+      "name": "zero",
+      "timestampMs": 0,
+      "tailHex": "00000000000000000000",
+      "hex": "00000000000000000000000000000000",
+      "text": "----------------------"
+    },
+    {
+      "name": "one",
+      "timestampMs": 1,
+      "tailHex": "00000000000000000000",
+      "hex": "00000000000100000000000000000000",
+      "text": "-------0--------------"
+    },
+    {
+      "name": "max",
+      "timestampMs": 281474976710655,
+      "tailHex": "ffffffffffffffffffff",
+      "hex": "ffffffffffffffffffffffffffffffff",
+      "text": "zzzzzzzzzzzzzzzzzzzzzk"
+    }
+  ],
+  "invalidText": [
+    "",
+    "---------------------",
+    "-----------------------",
+    "2RJw3Z8GnJx4hV9MxKp1Q=",
+    "2RJw3Z8GnJx4hV9MxKp1Q/",
+    "2RJw3Z8GnJx4hV9MxKp1Q+"
+  ],
+  "sortOrder": [
+    "00000000000000000000000000000000",
+    "00000000000100000000000000000000",
+    "00000000000100000000000000000001",
+    "00000000000200000000000000000000",
+    "ffffffffffffffffffffffffffffffff"
+  ],
+  "publicToken": {
+    "hex": "00000000000100000000000000000000",
+    "keyHex": "0707070707070707070707070707070707070707070707070707070707070707",
+    "token": "TisBVIgTepAx5_3quqdDL-",
+    "keyedToken": "k1_TisBVIgTepAx5_3quqdDL-"
+  },
+  "deterministic": {
+    "name": "example.com",
+    "namespace": "6ba7b810-9dad-11d1-80b4-00c04fd430c8",
+    "v3": "Z6DHPt9UoR8fmUfMTiEcuk",
+    "v5": "nvzkoOCpCcKLY3YDXlLi4k",
+    "deriveSha256": "1jsWhhMjBOv9kttuoNpjRk"
+  },
+  "prefixed": {
+    "type": "order",
+    "suffix": "-------0--------------",
+    "text": "order_-------0--------------"
+  },
+  "clockRollback": {
+    "times": [100, 99, 98],
+    "tailHex": "00000000000000000000",
+    "increment": 1,
+    "expectedHex": [
+      "00000000006400000000000000000000",
+      "00000000006400000000000000000001",
+      "00000000006400000000000000000002"
+    ]
+  },
+  "overflow": {
+    "time": 100,
+    "waitTime": 101,
+    "firstTailHex": "ffffffffffffffffffff",
+    "increment": 1,
+    "expectedHex": [
+      "000000000064ffffffffffffffffffff",
+      "00000000006500000000000000000000"
+    ]
+  },
+  "malformedKeys": {
+    "shortKeyLength": 31,
+    "badKid": "_bad"
+  }
+}

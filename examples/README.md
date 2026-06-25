@@ -6,6 +6,7 @@ Current examples:
 
 - `nodejs/`: backend Node.js usage.
 - `browser-vite/`: browser usage through a modern ESM bundler.
+- `python/`: backend Python usage.
 
 Future layout:
 
@@ -23,4 +24,3 @@ examples/
   dart/
   elixir/
 ```
-

@@ -13,6 +13,14 @@
     "test:bun": "bun scripts/bun-smoke.mjs",
     "example:node": "npm run build && node examples/nodejs/basic.mjs",
     "example:browser": "npm run build && npm install --prefix examples/browser-vite && npm run dev --prefix examples/browser-vite",
+    "python:format": "cd packages/python && uv run ruff format .",
+    "python:lint": "cd packages/python && uv run ruff check .",
+    "python:typecheck": "cd packages/python && uv run ty check",
+    "python:test": "cd packages/python && uv run pytest",
+    "python:build": "cd packages/python && uv build",
+    "python:example": "cd packages/python && uv run python examples/basic.py && uv run python ../../examples/python/basic.py",
+    "python:validate": "npm run python:format && npm run python:lint && npm run python:typecheck && npm run python:test && npm run python:test:coverage && npm run python:build && npm run python:example",
+    "python:test:coverage": "cd packages/python && uv run coverage run -m pytest",
     "validate": "npm run build && npm run test && npm run test:coverage && npm run test:types && npm run bench && npm run pack:check && npm run smoke:pack"
   },
   "workspaces": [

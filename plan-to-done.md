@@ -805,7 +805,13 @@ JS/TS v0.1 status: backend-first package is ready for manual npm release after t
 - [ ] Prepare v0.3.
   - [ ] Rust reference core.
   - [ ] C ABI / FFI foundation.
-  - [ ] Python package.
+  - [x] Python package core implementation.
+  - [x] Python uv package setup.
+  - [x] Python ruff formatting/linting.
+  - [x] Python ty type checking.
+  - [x] Python conformance tests.
+  - [x] Python wheel/sdist build.
+  - [ ] Python manual PyPI release.
   - [ ] Go package.
   - [ ] Shared cross-language conformance runner.
   - [ ] Cross-language `gid_s` parse/format compatibility tests.
@@ -882,7 +888,7 @@ These are the parts of the original GID-128 vision that are not complete in v0.1
   - [ ] Rust reference core.
   - [ ] C ABI / FFI.
   - [ ] WASM package.
-  - [ ] Python package.
+  - [x] Python package core.
   - [ ] Go package.
   - [ ] Java / Kotlin package.
   - [ ] .NET package.

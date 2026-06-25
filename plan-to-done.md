@@ -790,26 +790,39 @@ JS/TS v0.1 status: backend-first package is ready for manual npm release after t
   - [x] JS benchmark report saved to `bench-results/latest-js-node.json`.
   - [x] JS package README and examples.
 - [ ] Prepare v0.2.
-  - [ ] CLI.
-  - [ ] PostgreSQL docs.
-  - [ ] MySQL docs.
-  - [ ] SQLite docs.
+  - [ ] CLI for generate/parse/hex/timestamp/public encode/public decode.
+  - [ ] Production PostgreSQL guide.
+  - [ ] Production MySQL / MariaDB guide.
+  - [ ] Production SQLite guide.
+  - [ ] Migration guide from UUIDv4.
+  - [ ] Migration guide from UUIDv7.
+  - [ ] Migration guide from ULID.
   - [ ] Prisma adapter.
   - [ ] Drizzle adapter.
   - [ ] TypeORM adapter.
+  - [ ] Node framework examples for REST routes using `gid_x` URL params and `gid_s` DB lookup.
   - [ ] JS/TS package hardening from early usage.
 - [ ] Prepare v0.3.
-  - [ ] Rust core.
+  - [ ] Rust reference core.
+  - [ ] C ABI / FFI foundation.
   - [ ] Python package.
   - [ ] Go package.
-  - [ ] Cross-language conformance runner.
+  - [ ] Shared cross-language conformance runner.
+  - [ ] Cross-language `gid_s` parse/format compatibility tests.
+  - [ ] Cross-language `gid_x` encode/decode compatibility tests.
   - [ ] SQLAlchemy adapter.
+  - [ ] Django ORM adapter.
+  - [ ] GORM adapter.
 - [ ] Prepare v0.4.
   - [ ] Java / Kotlin package.
   - [ ] .NET package.
   - [ ] PHP package.
   - [ ] Ruby package.
   - [ ] WASM package.
+  - [ ] Browser runtime package validation.
+  - [ ] Deno runtime package validation.
+  - [ ] Bun runtime package validation.
+  - [ ] Cloudflare Workers runtime validation.
   - [ ] Docker test matrix.
   - [ ] Expanded benchmark suite.
 - [ ] Prepare v0.5.
@@ -819,8 +832,12 @@ JS/TS v0.1 status: backend-first package is ready for manual npm release after t
   - [ ] BigQuery docs.
   - [ ] Snowflake docs.
   - [ ] DynamoDB docs.
+  - [ ] SQL Server docs.
+  - [ ] Oracle docs.
+  - [ ] Cassandra docs.
+  - [ ] Elasticsearch / OpenSearch docs.
   - [ ] Additional ORM adapters.
-  - [ ] `gid_x` key rotation support.
+  - [ ] Keyed `gid_x` wrapper policy and rotation guide.
 - [ ] Prepare v1.0.
   - [ ] Stable spec.
   - [ ] Stable conformance test suite.
@@ -828,8 +845,75 @@ JS/TS v0.1 status: backend-first package is ready for manual npm release after t
   - [ ] Security review.
   - [ ] Fuzz testing report.
   - [ ] Benchmark report.
+  - [ ] Database adoption report.
+  - [ ] ORM adoption report.
   - [ ] Release notes.
   - [ ] Migration guarantees.
+
+## 20A. Partially Addressed Follow-Up Tracker
+
+These are the parts of the original GID-128 vision that are not complete in v0.1 and must be addressed in future versions.
+
+- [ ] Full production database guides.
+  - [ ] PostgreSQL guide with binary primary key schema, text fallback, timestamp extraction, index locality notes, UUID migration, and query examples.
+  - [ ] MySQL / MariaDB guide with `BINARY(16)`, ASCII binary text fallback, timestamp extraction, index locality notes, and migration examples.
+  - [ ] SQLite guide with `BLOB`, text fallback, timestamp extraction, and migration examples.
+  - [ ] SQL Server guide with `BINARY(16)`, text fallback, and timestamp extraction.
+  - [ ] Oracle guide with `RAW(16)` and text fallback.
+  - [ ] MongoDB guide with BSON Binary `_id`, string fallback, and optional public ID guidance.
+  - [ ] DynamoDB guide with binary and string key examples.
+  - [ ] Redis guide with binary-safe and text key guidance.
+  - [ ] Analytics/search guides for ClickHouse, BigQuery, Snowflake, DuckDB, Cassandra, Elasticsearch, and OpenSearch.
+- [ ] ORM and framework adapters.
+  - [ ] Prisma adapter.
+  - [ ] Drizzle adapter.
+  - [ ] TypeORM adapter.
+  - [ ] Sequelize adapter.
+  - [ ] SQLAlchemy adapter.
+  - [ ] Django ORM adapter.
+  - [ ] GORM adapter.
+  - [ ] Hibernate / JPA adapter.
+  - [ ] Entity Framework Core adapter.
+  - [ ] Ecto adapter.
+  - [ ] ActiveRecord adapter.
+  - [ ] Laravel Eloquent adapter.
+  - [ ] Rust ORM examples for Diesel, SeaORM, and SQLx.
+- [ ] Multi-language ecosystem.
+  - [ ] Rust reference core.
+  - [ ] C ABI / FFI.
+  - [ ] WASM package.
+  - [ ] Python package.
+  - [ ] Go package.
+  - [ ] Java / Kotlin package.
+  - [ ] .NET package.
+  - [ ] PHP package.
+  - [ ] Ruby package.
+  - [ ] Swift package.
+  - [ ] Dart package.
+  - [ ] Elixir package.
+- [ ] Shared conformance system.
+  - [ ] Standalone conformance runner that loads `spec/test-vectors.json`.
+  - [ ] Machine-readable conformance reports.
+  - [ ] Per-language conformance test harness.
+  - [ ] Cross-language parse/format compatibility tests.
+  - [ ] Cross-language `gid_x` encode/decode compatibility tests.
+- [ ] CLI and developer tools.
+  - [ ] `gid128 new`.
+  - [ ] `gid128 parse <text>`.
+  - [ ] `gid128 to-hex <text>`.
+  - [ ] `gid128 from-hex <hex>`.
+  - [ ] `gid128 timestamp <text>`.
+  - [ ] `gid128 public-encode`.
+  - [ ] `gid128 public-decode`.
+  - [ ] JSON output mode.
+  - [ ] Shell completions.
+- [ ] Runtime and packaging expansion.
+  - [ ] Browser runtime manual verification.
+  - [ ] Browser benchmark.
+  - [ ] Deno runtime verification.
+  - [ ] Bun benchmark.
+  - [ ] Cloudflare Workers verification.
+  - [ ] Docker-based test matrix.
 
 ## 21. Manual Publishing And Distribution
 

@@ -1,9 +1,10 @@
 from __future__ import annotations
 
+import os
 import secrets
 import time
 from collections.abc import Callable
-from typing import Optional
+from typing import Optional, Union
 
 from .bytes import normalize_timestamp
 from .constants import TAIL_LENGTH
@@ -24,7 +25,7 @@ class Gid128Generator:
     def __init__(
         self,
         *,
-        now_ms: Optional[Callable[[], int]] = None,
+        now_ms: Optional[Callable[[], Union[int, float]]] = None,
         random_bytes: Optional[Callable[[int], bytes]] = None,
         random_increment: Optional[Callable[[], int]] = None,
         wait_next_ms: Optional[Callable[[int], int]] = None,
@@ -37,11 +38,18 @@ class Gid128Generator:
         self._wait_next_ms = wait_next_ms or wait_next_ms_default
 
     def new(self) -> Gid128:
-        now = normalize_timestamp(int(self._now_ms()))
+        now = self._now_ms()
+        if not isinstance(now, int) or now < 0:
+            now = normalize_timestamp(int(now))
+        elif now > 0xFFFFFFFFFFFF:
+            now = normalize_timestamp(now)
         if now > self._last_ms:
             self._last_ms = now
-            self._last_tail = random_tail(self._random_bytes)
-            return pack(self._last_ms, self._last_tail)
+            tail = self._random_bytes(TAIL_LENGTH)
+            if len(tail) != TAIL_LENGTH:
+                tail = random_tail(lambda _length: tail)
+            self._last_tail = tail
+            return Gid128(now.to_bytes(6, "big") + tail)
 
         self._last_ms = max(now, self._last_ms)
         next_tail = increment_tail(self._last_tail, int(self._random_increment()))
@@ -55,7 +63,7 @@ class Gid128Generator:
 
 
 def now_ms_default() -> int:
-    return time.time_ns() // 1_000_000
+    return int(time.time() * 1000)
 
 
 def wait_next_ms_default(last_ms: int) -> int:
@@ -76,8 +84,30 @@ def random_positive_increment() -> int:
     return int.from_bytes(secrets.token_bytes(2), "big") + 1
 
 
-_default_generator = Gid128Generator()
+_default_last_ms = -1
+_default_tail_int = 0
+_default_stride = 1
 
 
 def gid() -> Gid128:
-    return _default_generator.new()
+    global _default_last_ms, _default_stride, _default_tail_int
+
+    now = int(time.time() * 1000)
+    if now > _default_last_ms:
+        _default_last_ms = now
+        entropy = os.urandom(TAIL_LENGTH + 2)
+        _default_tail_int = int.from_bytes(entropy[:TAIL_LENGTH], "big")
+        _default_stride = int.from_bytes(entropy[TAIL_LENGTH:], "big") + 1
+        return Gid128._trusted(now.to_bytes(6, "big") + entropy[:TAIL_LENGTH])
+
+    _default_last_ms = max(now, _default_last_ms)
+    _default_tail_int += _default_stride
+    if _default_tail_int > (1 << 80) - 1:
+        next_ms = wait_next_ms_default(_default_last_ms)
+        _default_last_ms = max(next_ms, _default_last_ms + 1)
+        entropy = os.urandom(TAIL_LENGTH + 2)
+        _default_tail_int = int.from_bytes(entropy[:TAIL_LENGTH], "big")
+        _default_stride = int.from_bytes(entropy[TAIL_LENGTH:], "big") + 1
+    return Gid128._trusted(
+        _default_last_ms.to_bytes(6, "big") + _default_tail_int.to_bytes(TAIL_LENGTH, "big")
+    )

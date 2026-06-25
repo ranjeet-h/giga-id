@@ -35,3 +35,11 @@ def parse_prefixed(text: str, expected_type: Optional[str] = None) -> PrefixedGi
 def assert_type(type: str) -> None:
     if not _TYPE_RE.fullmatch(type):
         raise Gid128Error("GID prefix type must match /^[a-z][a-z0-9_]{0,62}$/")
+
+
+def get_type(text: str) -> str:
+    return parse_prefixed(text).type
+
+
+def get_suffix(text: str) -> str:
+    return parse_prefixed(text).suffix

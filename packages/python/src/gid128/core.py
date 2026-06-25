@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
 from typing import Union
 
 from .bytes import bytes_from_hex, copy_bytes16, read_timestamp, write_timestamp
@@ -9,12 +8,19 @@ from .encoding import decode_base64sort, encode_base64sort
 from .errors import Gid128Error
 
 
-@dataclass(frozen=True, order=True)
 class Gid128:
+    __slots__ = ("bytes",)
+
     bytes: bytes
 
-    def __post_init__(self) -> None:
-        object.__setattr__(self, "bytes", copy_bytes16(self.bytes))
+    def __init__(self, data: Union[bytes, bytearray, memoryview]) -> None:
+        self.bytes = copy_bytes16(data)
+
+    @classmethod
+    def _trusted(cls, data: bytes) -> "Gid128":
+        id = cls.__new__(cls)
+        id.bytes = data
+        return id
 
     @classmethod
     def new(cls) -> "Gid128":
@@ -54,6 +60,35 @@ class Gid128:
         from .public_token import public_encode
 
         return public_encode(self, key)
+
+    def __eq__(self, other: object) -> bool:
+        return isinstance(other, Gid128) and self.bytes == other.bytes
+
+    def __lt__(self, other: object) -> bool:
+        if not isinstance(other, Gid128):
+            return NotImplemented
+        return self.bytes < other.bytes
+
+    def __le__(self, other: object) -> bool:
+        if not isinstance(other, Gid128):
+            return NotImplemented
+        return self.bytes <= other.bytes
+
+    def __gt__(self, other: object) -> bool:
+        if not isinstance(other, Gid128):
+            return NotImplemented
+        return self.bytes > other.bytes
+
+    def __ge__(self, other: object) -> bool:
+        if not isinstance(other, Gid128):
+            return NotImplemented
+        return self.bytes >= other.bytes
+
+    def __hash__(self) -> int:
+        return hash(self.bytes)
+
+    def __repr__(self) -> str:
+        return f"Gid128('{self.text}')"
 
     def __str__(self) -> str:
         return self.text

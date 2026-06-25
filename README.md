@@ -41,9 +41,9 @@ This runs:
 - TypeScript build.
 - Unit and conformance tests.
 - Type checks.
-- Performance benchmarks.
+- Performance benchmarks for implemented languages.
 
-The benchmark gate requires `gid()` generation to be faster than current UUIDv7 generation in the same JS runtime. UUIDv4 is also reported as a native-random baseline.
+The benchmark gate requires `gid()` generation to be fastest among measured competitor libraries in each implemented language runtime. UUIDv4 and UUIDv7 are reported as baselines where available.
 
 Useful docs:
 

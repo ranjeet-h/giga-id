@@ -21,7 +21,7 @@ def encode_base64sort(data: bytes) -> str:
         out.append(ALPHABET[(buffer << (6 - bits)) & 0x3F])
 
     text = "".join(out)
-    if len(text) != TEXT_LENGTH:
+    if len(text) != TEXT_LENGTH:  # pragma: no cover - defensive invariant
         raise Gid128Error(f"Internal encoding error: expected 22 chars, got {len(text)}")
     return text
 
@@ -46,6 +46,6 @@ def decode_base64sort(text: str) -> bytes:
             if len(out) < BYTE_LENGTH:
                 out.append((buffer >> bits) & 0xFF)
 
-    if len(out) != BYTE_LENGTH:
+    if len(out) != BYTE_LENGTH:  # pragma: no cover - defensive invariant
         raise Gid128Error("Invalid GID-128 text payload")
     return bytes(out)

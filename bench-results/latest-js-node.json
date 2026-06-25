@@ -1,114 +1,114 @@
 {
-  "date": "2026-06-25T14:52:51.869Z",
+  "date": "2026-06-25T15:31:42.349Z",
   "runtime": "node v22.16.0",
   "platform": "darwin arm64",
   "cpu": "Apple M4",
-  "gidOpsPerSec": 19860633,
-  "uuid7OpsPerSec": 1296109,
-  "uuid4OpsPerSec": 18358366,
-  "relativeToUuid7": 15.323,
-  "relativeToUuid4": 1.082,
+  "gidOpsPerSec": 19862976,
+  "uuid7OpsPerSec": 1363110,
+  "uuid4OpsPerSec": 18347403,
+  "relativeToUuid7": 14.572,
+  "relativeToUuid4": 1.083,
   "fastestComparableName": "xid-js",
-  "fastestComparableOpsPerSec": 4746448,
-  "relativeToFastestComparable": 4.184,
+  "fastestComparableOpsPerSec": 4768490,
+  "relativeToFastestComparable": 4.165,
   "fastestOverallName": "gid128/generate",
-  "fastestOverallOpsPerSec": 19860633,
+  "fastestOverallOpsPerSec": 19862976,
   "relativeToFastestOverall": 1,
   "generationRows": [
     {
       "name": "gid128/generate",
       "category": "time-sortable",
-      "ops/sec": 19860633,
+      "ops/sec": 19862976,
       "GID speed": "1.000x",
       "result": "GID"
     },
     {
       "name": "uuid/v4",
       "category": "random-baseline",
-      "ops/sec": 18358366,
-      "GID speed": "1.082x",
+      "ops/sec": 18347403,
+      "GID speed": "1.083x",
       "result": "GID faster"
     },
     {
       "name": "nanoid",
       "category": "random-baseline",
-      "ops/sec": 9212692,
-      "GID speed": "2.156x",
+      "ops/sec": 9125125,
+      "GID speed": "2.177x",
       "result": "GID faster"
     },
     {
       "name": "xid-js",
       "category": "roughly-sortable",
-      "ops/sec": 4746448,
-      "GID speed": "4.184x",
+      "ops/sec": 4768490,
+      "GID speed": "4.165x",
       "result": "GID faster"
     },
     {
       "name": "uuid/v7",
       "category": "time-sortable",
-      "ops/sec": 1296109,
-      "GID speed": "15.323x",
+      "ops/sec": 1363110,
+      "GID speed": "14.572x",
       "result": "GID faster"
     },
     {
       "name": "ksuid",
       "category": "time-sortable",
-      "ops/sec": 885721,
-      "GID speed": "22.423x",
+      "ops/sec": 902585,
+      "GID speed": "22.007x",
       "result": "GID faster"
     },
     {
       "name": "cuid",
       "category": "roughly-sortable",
-      "ops/sec": 493765,
-      "GID speed": "40.223x",
+      "ops/sec": 493577,
+      "GID speed": "40.243x",
       "result": "GID faster"
     },
     {
       "name": "ulid",
       "category": "time-sortable",
-      "ops/sec": 80644,
-      "GID speed": "246.276x",
+      "ops/sec": 78322,
+      "GID speed": "253.608x",
       "result": "GID faster"
     },
     {
       "name": "cuid2",
       "category": "public-random-baseline",
-      "ops/sec": 9426,
-      "GID speed": "2107.087x",
+      "ops/sec": 9152,
+      "GID speed": "2170.379x",
       "result": "GID faster"
     }
   ],
   "utilityRows": [
     {
       "name": "gid128/parse",
-      "ops/sec": 12624336,
+      "ops/sec": 12436494,
       "margin +/-": "0.02%",
-      "samples": 5926364
+      "samples": 5640940
     },
     {
       "name": "gid128/format",
-      "ops/sec": 6570847,
+      "ops/sec": 5987285,
       "margin +/-": "0.02%",
-      "samples": 3113629
+      "samples": 2677294
     },
     {
       "name": "gid128/timestamp",
-      "ops/sec": 24155651,
+      "ops/sec": 24391696,
       "margin +/-": "0.00%",
-      "samples": 12936718
+      "samples": 13630046
     },
     {
       "name": "gid128/publicEncode",
-      "ops/sec": 1111729,
+      "ops/sec": 1093422,
       "margin +/-": "0.03%",
-      "samples": 504185
+      "samples": 494080
     },
     {
       "name": "gid128/publicDecode",
-      "ops/sec": 882013,
+      "ops/sec": 888921,
       "margin +/-": "0.04%",
-      "samples": 408730
+      "samples": 410161
     }
   ]
 }

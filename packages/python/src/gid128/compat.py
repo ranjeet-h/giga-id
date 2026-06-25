@@ -1,6 +1,7 @@
 import hashlib
 import re
-from typing import Union
+import secrets
+from typing import Optional, Union
 
 from .bytes import copy_bytes16
 from .constants import BYTE_LENGTH
@@ -12,6 +13,46 @@ _UUID_RE = re.compile(
     r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
 )
 
+NIL = "----------------------"
+MAX = "zzzzzzzzzzzzzzzzzzzzzk"
+SPEC_VERSION = 1
+DNS = "6ba7b810-9dad-11d1-80b4-00c04fd430c8"
+URL = "6ba7b811-9dad-11d1-80b4-00c04fd430c8"
+OID = "6ba7b812-9dad-11d1-80b4-00c04fd430c8"
+X500 = "6ba7b814-9dad-11d1-80b4-00c04fd430c8"
+
+
+def stringify(data: Union[bytes, bytearray, memoryview], offset: int = 0) -> str:
+    if not isinstance(offset, int) or offset < 0:
+        raise Gid128Error(f"Invalid byte offset: {offset}")
+    return from_bytes(bytes(data)[offset : offset + BYTE_LENGTH]).text
+
+
+def parse_bytes(text: str) -> bytes:
+    return decode_base64sort(text)
+
+
+def validate(text: str) -> bool:
+    try:
+        decode_base64sort(text)
+        return True
+    except Gid128Error:
+        return False
+
+
+def version(text: str) -> int:
+    if not validate(text):
+        raise Gid128Error("Invalid GID-128 text")
+    return SPEC_VERSION
+
+
+def nil() -> Gid128:
+    return from_bytes(bytes(BYTE_LENGTH))
+
+
+def max() -> Gid128:
+    return from_bytes(bytes([0xFF]) * BYTE_LENGTH)
+
 
 def from_uuid_string(text: str) -> Gid128:
     if not _UUID_RE.fullmatch(text):
@@ -21,6 +62,52 @@ def from_uuid_string(text: str) -> Gid128:
 
 def to_uuid_string(id: Gid128) -> str:
     return id.to_uuid_string()
+
+
+def from_uuid_bytes(data: Union[bytes, bytearray, memoryview]) -> Gid128:
+    return from_bytes(data)
+
+
+def to_uuid_bytes(id: Gid128) -> bytes:
+    return id.bytes
+
+
+def v1(msecs: Optional[int] = None) -> str:
+    return time_gid(msecs).text
+
+
+def v4(random: Optional[Union[bytes, bytearray, memoryview]] = None) -> str:
+    if random is not None:
+        return from_bytes(random).text
+    from .generator import gid
+
+    return gid().text
+
+
+def v6(msecs: Optional[int] = None) -> str:
+    return time_gid(msecs).text
+
+
+def v7(msecs: Optional[int] = None) -> str:
+    return time_gid(msecs).text
+
+
+def v1_to_v6(text: str) -> str:
+    assert_valid_gid(text)
+    return text
+
+
+def v6_to_v1(text: str) -> str:
+    assert_valid_gid(text)
+    return text
+
+
+def v3(name: Union[str, bytes], namespace: Union[str, bytes]) -> str:
+    return derive(name, namespace, "md5").text
+
+
+def v5(name: Union[str, bytes], namespace: Union[str, bytes]) -> str:
+    return derive(name, namespace, "sha1").text
 
 
 def derive(
@@ -48,3 +135,19 @@ def namespace_bytes(namespace: Union[str, bytes, bytearray, memoryview]) -> byte
     if _UUID_RE.fullmatch(namespace):
         return bytes.fromhex(namespace.replace("-", ""))
     return decode_base64sort(namespace)
+
+
+def time_gid(msecs: Optional[int]) -> Gid128:
+    if msecs is None:
+        from .generator import gid
+
+        return gid()
+    if not isinstance(msecs, int) or msecs < 0:
+        raise Gid128Error(f"Invalid msecs: {msecs}")
+    timestamp = msecs.to_bytes(6, "big")
+    return from_bytes(timestamp + secrets.token_bytes(10))
+
+
+def assert_valid_gid(text: str) -> None:
+    if not validate(text):
+        raise Gid128Error("Invalid GID-128 text")

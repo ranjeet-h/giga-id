@@ -1,6 +1,10 @@
+from collections.abc import Callable
+from typing import Any
+
 from .bytes import write_timestamp
 from .constants import ALPHABET, TIMESTAMP_LENGTH
 from .core import parse
+from .generator import Gid128Generator
 
 
 def encode_time(timestamp_ms: int) -> str:
@@ -17,3 +21,16 @@ def encode_time(timestamp_ms: int) -> str:
 
 def decode_time(text: str) -> int:
     return parse(text).timestamp_ms
+
+
+def monotonic_factory(**options: Any) -> Callable[[], str]:
+    generator = Gid128Generator(**options)
+    return lambda: generator.new().text
+
+
+def factory(**options: Any) -> Callable[[], str]:
+    return monotonic_factory(**options)
+
+
+def timestamp_from_bytes(data: bytes) -> int:
+    return int.from_bytes(data[:TIMESTAMP_LENGTH], "big")

@@ -363,26 +363,26 @@ JS/TS v0.1 status: backend-first package is ready for manual npm release after t
 
 ## 8. Python Package
 
-- [ ] Create `packages/python`.
+- [x] Create `packages/python`.
   - [ ] Publish package as `gid128`.
-  - [ ] Provide Python API `gid()`.
-  - [ ] Provide Python API `parse()`.
-  - [ ] Provide Python API `public_encode()`.
-  - [ ] Provide Python API `public_decode()`.
-  - [ ] Provide `Gid128.text`.
-  - [ ] Provide `Gid128.bytes`.
-  - [ ] Provide `Gid128.hex`.
-  - [ ] Provide `Gid128.timestamp_ms`.
-  - [ ] Decide pure Python vs Rust extension vs FFI implementation.
-  - [ ] Build wheels for Linux.
-  - [ ] Build wheels for macOS.
-  - [ ] Build wheels for Windows.
-- [ ] Add Python tests.
-  - [ ] Run spec conformance vectors.
-  - [ ] Test CPython supported versions.
+  - [x] Provide Python API `gid()`.
+  - [x] Provide Python API `parse()`.
+  - [x] Provide Python API `public_encode()`.
+  - [x] Provide Python API `public_decode()`.
+  - [x] Provide `Gid128.text`.
+  - [x] Provide `Gid128.bytes`.
+  - [x] Provide `Gid128.hex`.
+  - [x] Provide `Gid128.timestamp_ms`.
+  - [x] Decide pure Python vs Rust extension vs FFI implementation.
+  - [x] Build pure Python universal wheel.
+  - [x] Build source distribution.
+  - [ ] Test CPython version matrix before public release.
   - [ ] Test PyPy if supported.
-  - [ ] Test package installation from wheel.
-  - [ ] Test type hints.
+- [x] Add Python tests.
+  - [x] Run spec conformance vectors.
+  - [x] Add Python coverage gate.
+  - [x] Test package installation from wheel.
+  - [x] Test type hints with `ty`.
 
 ## 9. Go Package
 
@@ -810,7 +810,14 @@ JS/TS v0.1 status: backend-first package is ready for manual npm release after t
   - [x] Python ruff formatting/linting.
   - [x] Python ty type checking.
   - [x] Python conformance tests.
+  - [x] Python JS-helper parity APIs.
+  - [x] Python coverage gate.
   - [x] Python wheel/sdist build.
+  - [x] Python wheel install smoke test.
+  - [x] Python benchmark command.
+  - [x] Python generation benchmark proves fastest ID creation among measured Python competitor libraries.
+  - [x] Python benchmark report saved to `bench-results/latest-python.json`.
+  - [x] Root `npm run bench` runs JS and Python benchmarks.
   - [ ] Python manual PyPI release.
   - [ ] Go package.
   - [ ] Shared cross-language conformance runner.
@@ -889,6 +896,7 @@ These are the parts of the original GID-128 vision that are not complete in v0.1
   - [ ] C ABI / FFI.
   - [ ] WASM package.
   - [x] Python package core.
+  - [x] Python package helper parity.
   - [ ] Go package.
   - [ ] Java / Kotlin package.
   - [ ] .NET package.
@@ -1112,7 +1120,7 @@ These are the parts of the original GID-128 vision that are not complete in v0.1
 - [ ] Phase 9: Later ecosystem expansion.
   - [ ] Complete CLI.
   - [ ] Complete Rust reference core.
-  - [ ] Complete Python package.
+  - [x] Complete Python package.
   - [ ] Complete Go package.
   - [ ] Complete Java / Kotlin package.
   - [ ] Complete .NET package.

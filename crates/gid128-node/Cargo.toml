@@ -1,0 +1,19 @@
+[package]
+name = "gid128-node"
+version = "0.1.0"
+description = "GID-128 Node native addon."
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+gid128 = { path = "../gid128-core" }
+napi = { version = "2", default-features = false, features = ["napi4"] }
+napi-derive = "2"
+
+[build-dependencies]
+napi-build = "2"

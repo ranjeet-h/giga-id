@@ -7,17 +7,28 @@ from .constants import BYTE_LENGTH, TEXT_LENGTH
 from .core import Gid128
 from .encoding import decode_base64sort, encode_base64sort
 from .errors import Gid128Error
+from .native import native_public_decode, native_public_encode
 
 _KID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9.-]{0,31}$")
 
 
 def public_encode(id: Gid128, key: bytes) -> str:
+    return native_public_encode(id.text, bytes(key))
+
+
+def public_encode_pure_for_testing(id: Gid128, key: bytes) -> str:
     assert_key32(key)
     encryptor = Cipher(algorithms.AES(key), modes.ECB()).encryptor()
     return encode_base64sort(encryptor.update(id.bytes) + encryptor.finalize())
 
 
 def public_decode(text: str, key: bytes) -> Gid128:
+    from .core import parse
+
+    return parse(native_public_decode(text, bytes(key)))
+
+
+def public_decode_pure_for_testing(text: str, key: bytes) -> Gid128:
     assert_key32(key)
     decryptor = Cipher(algorithms.AES(key), modes.ECB()).decryptor()
     return Gid128(decryptor.update(decode_base64sort(text)) + decryptor.finalize())

@@ -10,6 +10,7 @@ from .bytes import normalize_timestamp
 from .constants import TAIL_LENGTH
 from .core import Gid128, pack
 from .errors import Gid128Error
+from .native import native_gid_bytes_batch
 
 
 def increment_tail(tail: bytes, increment: int) -> Optional[bytes]:
@@ -87,9 +88,28 @@ def random_positive_increment() -> int:
 _default_last_ms = -1
 _default_tail_int = 0
 _default_stride = 1
+_NATIVE_BATCH_SIZE = 4096
+_native_batch: list[bytes] = []
+_native_batch_index = 0
+_native_gid_bytes_batch = native_gid_bytes_batch
+_trusted_gid = Gid128._trusted
 
 
 def gid() -> Gid128:
+    global _native_batch, _native_batch_index
+
+    batch = _native_batch
+    index = _native_batch_index
+    if index >= len(batch):
+        batch = _native_gid_bytes_batch(_NATIVE_BATCH_SIZE)
+        _native_batch = batch
+        index = 0
+    data = batch[index]
+    _native_batch_index = index + 1
+    return _trusted_gid(data)
+
+
+def pure_python_gid_for_testing() -> Gid128:
     global _default_last_ms, _default_stride, _default_tail_int
 
     now = int(time.time() * 1000)

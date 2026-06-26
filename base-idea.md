@@ -96,7 +96,7 @@ Rules:
 - No padding.
 - Case-sensitive.
 - Invalid characters are rejected.
-- Text sort order must match binary sort order.
+- Binary sort order is canonical. Raw text sort order is not required because the final alphabet avoids dash-prefixed IDs.
 - Timestamp is extractable from `gid_s`.
 
 Example shape:
@@ -192,7 +192,9 @@ const original = publicDecode(publicId, key);
 
 JS/TS implementation must include:
 
-- Pure TypeScript source.
+- Rust core as the production runtime for Node through NAPI.
+- Rust WASM as the production runtime for browser / edge.
+- Pure TypeScript only as a development conformance reference, not as a public runtime fallback.
 - ESM package output.
 - Type declarations.
 - Node runtime support.
@@ -218,6 +220,17 @@ The JS/TS package is not done until all of this is true:
 - `timestampMs()` decodes the first 48 bits correctly.
 - Same-millisecond generation is monotonic per generator.
 - Clock rollback remains monotonic per generator.
+- Benchmark tasks must consume outputs so V8 or other runtimes cannot eliminate the measured work.
+- The benchmark report must include a trustworthy comparison across measured libraries and runtimes.
+
+## Official Multi-Language Strategy
+
+- Rust core is the source of truth for the first six official ecosystems: Rust, JavaScript / TypeScript, Python, Go, Java / Kotlin, and .NET.
+- JS/TS must use Rust NAPI for Node and Rust WASM for browser / edge. No pure runtime fallback in official packages.
+- Python must use the Rust PyO3 extension. No pure runtime fallback in the official package.
+- Go, Java / Kotlin, and .NET must target Rust-backed bindings or native wrappers over the same core behavior.
+- Remaining languages should stay native-only where that is the better adoption tradeoff.
+- Every backend must preserve the same spec, same test vectors, same validation rules, and same public-token semantics.
 - Tail overflow behavior is tested.
 - Sortable text order matches binary order.
 - `publicEncode()` returns exactly 22 characters.
@@ -247,7 +260,7 @@ The JS/TS package is not done until all of this is true:
 - Unit tests for `gid_x` public encode/decode.
 - Unit tests for wrong key behavior.
 - Property tests for round trips.
-- Sort-order tests comparing binary sort and text sort.
+- Sort-order tests using binary byte order as canonical.
 - Collision smoke tests.
 - Type tests.
 - Runtime compatibility tests.

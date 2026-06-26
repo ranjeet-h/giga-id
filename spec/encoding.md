@@ -1,12 +1,12 @@
 # GID-128 Encoding
 
-GID-128 uses a sortable URL-safe Base64 alphabet:
+GID-128 uses a clean URL-safe Base64-style alphabet:
 
 ```text
--0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz
+0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz~
 ```
 
-The alphabet is ordered by ASCII code point, so lexicographic text order follows numeric encoded value order.
+The alphabet intentionally avoids `-` so generated IDs do not start or end with a dash. Binary storage is the primary sortable representation. Do not rely on raw ASCII text sort for canonical ordering.
 
 Rules:
 

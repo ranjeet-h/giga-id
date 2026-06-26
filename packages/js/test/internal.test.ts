@@ -6,7 +6,13 @@ import { Gid128Error } from "../src/errors.js";
 import { Gid128Generator } from "../src/generator.js";
 import { fromBytes, fromHex, Gid128 } from "../src/gid128.js";
 import { pack } from "../src/pack.js";
-import { publicDecode, publicEncode } from "../src/public-token.js";
+import {
+  publicDecode,
+  publicDecodePureForTesting,
+  publicEncode,
+  publicEncodePureForTesting
+} from "../src/public-token.js";
+import { nativeCall } from "../src/native-node.js";
 import { randomBytes, randomPositiveIncrement, randomTail } from "../src/random.js";
 import { incrementTail } from "../src/tail.js";
 import {
@@ -115,13 +121,73 @@ describe("Gid128 constructor and public token edges", () => {
     expect(() => publicEncode(id, [] as unknown as Uint8Array)).toThrow(Gid128Error);
     expect(() => publicDecode("bad", new Uint8Array(32))).toThrow(Gid128Error);
   });
+
+  it("keeps pure public token reference helpers covered", () => {
+    const id = fromBytes(new Uint8Array(16));
+    const key = new Uint8Array(32);
+    const token = publicEncodePureForTesting(id, key);
+
+    expect(publicDecodePureForTesting(token, key).equals(id)).toBe(true);
+    expect(() => publicEncodePureForTesting(id, new Uint8Array(31))).toThrow(Gid128Error);
+    expect(() => publicDecodePureForTesting(token, new Uint8Array(31))).toThrow(Gid128Error);
+  });
+
+  it("wraps non-Error native boundary failures", () => {
+    expect(() => nativeCall(() => {
+      throw "native-string-failure";
+    })).toThrow(Gid128Error);
+  });
+
+  it("reports missing native loader clearly", async () => {
+    const originalProcess = globalThis.process;
+    vi.resetModules();
+    vi.stubGlobal("process", {});
+
+    const missing = await import("../src/native-node.js");
+    expect(() => missing.nativeNodeBinding()).toThrow("Browser WASM binding is not built yet");
+
+    vi.resetModules();
+    vi.stubGlobal("process", {
+      getBuiltinModule: () => ({
+        createRequire: () => () => {
+          throw new Error("native file missing");
+        }
+      })
+    });
+
+    const failing = await import("../src/native-node.js");
+    expect(() => failing.nativeNodeBinding()).toThrow("Run npm run native:build");
+
+    vi.stubGlobal("process", originalProcess);
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  });
+
+  it("reports malformed native batch output", async () => {
+    const originalProcess = globalThis.process;
+    vi.resetModules();
+    vi.stubGlobal("process", {
+      getBuiltinModule: () => ({
+        createRequire: () => () => ({
+          gidBytesBatch: () => []
+        })
+      })
+    });
+
+    const fresh = await import("../src/generator.js");
+    expect(() => fresh.gid()).toThrow("native batch refill failed");
+
+    vi.stubGlobal("process", originalProcess);
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  });
 });
 
 describe("compat edge cases", () => {
   it("supports stringify offset", () => {
     const bytes = new Uint8Array(18);
     bytes[2 + 5] = 1;
-    expect(stringify(bytes, 2)).toBe("-------0--------------");
+    expect(stringify(bytes, 2)).toBe("0000000100000000000000");
     expect(() => stringify(bytes, -1)).toThrow(Gid128Error);
   });
 
@@ -129,7 +195,7 @@ describe("compat edge cases", () => {
     const bytes = new Uint8Array(16);
     bytes[5] = 1;
     const id = fromUuidBytes(bytes);
-    expect(id.toString()).toBe("-------0--------------");
+    expect(id.toString()).toBe("0000000100000000000000");
     expect(toUuidBytes(id)).toEqual(bytes);
   });
 
@@ -157,7 +223,7 @@ describe("compat edge cases", () => {
   it("supports v4 random option", () => {
     const random = new Uint8Array(16);
     random[5] = 1;
-    expect(v4({ random })).toBe("-------0--------------");
+    expect(v4({ random })).toBe("0000000100000000000000");
   });
 
   it("rejects invalid conversion text", () => {
@@ -192,8 +258,8 @@ describe("default generator rare paths", () => {
     });
 
     const fresh = await import("../src/generator.js");
-    const first = fresh.gid();
-    const second = fresh.gid();
+    const first = fresh.pureTypeScriptGidForTesting();
+    const second = fresh.pureTypeScriptGidForTesting();
 
     expect(first.toHex()).toBe("0000000001f4ffffffffffffffffffff");
     expect(second.timestampMs()).toBe(501);

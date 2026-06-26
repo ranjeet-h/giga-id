@@ -1,0 +1,15 @@
+[workspace]
+members = [
+  "crates/gid128-core",
+  "crates/gid128-ffi",
+  "crates/gid128-node",
+  "crates/gid128-python",
+  "crates/gid128-wasm",
+]
+resolver = "2"
+
+[workspace.package]
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/gid128/gid128"
+rust-version = "1.77"

@@ -4,22 +4,23 @@ This plan turns the GID-128 idea into a production-ready multi-language identifi
 
 Every task starts unchecked. When a task is completed, mark its checkbox as completed.
 
-Current priority: finish the JavaScript / TypeScript package end to end first. Other languages, Rust reference work, FFI, WASM, database adapters, and broad ecosystem support should follow after the JS/TS implementation, test vectors, and behavior are stable.
+Current priority: one Rust core powers the first six official ecosystems. JS/TS, Python, Go, Java / Kotlin, and .NET must converge on the Rust source of truth for speed and consistency. JS Node uses Rust NAPI, browser uses Rust WASM, Python uses Rust PyO3. No pure runtime fallback is allowed for official JS/Python packages.
 
 Performance priority: ID creation must be fastest among measured competitor libraries in the same JS runtime. This is non-negotiable and must be proven with recorded benchmark metrics before stable release.
+Benchmark validation rule: every benchmark task must consume its result so the runtime cannot eliminate the work being measured.
 
-JS/TS v0.1 status: backend-first package is ready for manual npm release after the package name/account check. Node, Bun, package tarball install, tests, coverage, type checks, conformance vectors, and benchmark gates pass. Real browser runtime verification is intentionally non-blocking for v0.1 because the package is primarily backend-focused.
+JS/TS v0.1 status: Rust core, Rust NAPI, and package API are wired locally. Node build, tests, type checks, and Rust conformance pass. Browser compatibility must use Rust WASM before release. Manual release remains out of scope until local validation and benchmarks are trustworthy.
 
 ## 0. Product And Scope Lock
 
 - [x] Confirm final public project name is `GID-128`.
 - [ ] Confirm canonical package namespace strategy.
   - [x] JavaScript / TypeScript package: `@gid128/core`.
-  - [ ] Future Rust crate: `gid128`.
-  - [ ] Future Python package: `gid128`.
-  - [ ] Future Go module: `github.com/gid128/gid128-go`.
-  - [ ] Future Java / Kotlin package: `io.gid128:gid128`.
-  - [ ] Future .NET package: `Gid128`.
+  - [x] Future Rust crate: `gid128`.
+  - [x] Future Python package: `gid128`.
+  - [x] Future Go module: `github.com/gid128/gid128-go`.
+  - [x] Future Java / Kotlin package: `io.gid128:gid128`.
+  - [x] Future .NET package: `Gid128`.
   - [ ] Future PHP package: `gid128/gid128`.
   - [ ] Future Ruby gem: `gid128`.
   - [ ] Future Swift package: `Gid128`.
@@ -55,6 +56,7 @@ JS/TS v0.1 status: backend-first package is ready for manual npm release after t
 - [ ] Create canonical monorepo layout.
   - [x] Create `spec/`.
   - [x] Create `packages/js/`.
+  - [x] Create `packages/python/`.
   - [ ] Create `tests/conformance/`.
   - [ ] Create `tests/fuzz/`.
   - [ ] Create `tests/collision/`.
@@ -62,19 +64,18 @@ JS/TS v0.1 status: backend-first package is ready for manual npm release after t
   - [ ] Create `tests/clock-rollback/`.
   - [ ] Create `benches/`.
   - [x] Do not create GitHub CI/CD workflows.
-  - [ ] Defer `crates/gid128-core/` until after JS/TS behavior is stable.
+  - [ ] Defer `crates/gid128-core/` until after the shared spec and current JS/Python behavior are fully locked.
   - [ ] Defer `crates/gid128-cli/` until after JS/TS behavior is stable.
   - [ ] Defer `crates/gid128-ffi/` until after JS/TS behavior is stable.
   - [ ] Defer `crates/gid128-wasm/` until after JS/TS behavior is stable.
-  - [ ] Defer `packages/python/` until after JS/TS behavior is stable.
-  - [ ] Defer `packages/go/` until after JS/TS behavior is stable.
-  - [ ] Defer `packages/java/` until after JS/TS behavior is stable.
-  - [ ] Defer `packages/dotnet/` until after JS/TS behavior is stable.
-  - [ ] Defer `packages/php/` until after JS/TS behavior is stable.
-  - [ ] Defer `packages/ruby/` until after JS/TS behavior is stable.
-  - [ ] Defer `packages/swift/` until after JS/TS behavior is stable.
-  - [ ] Defer `packages/dart/` until after JS/TS behavior is stable.
-  - [ ] Defer `packages/elixir/` until after JS/TS behavior is stable.
+  - [ ] Defer `packages/go/` until after the Rust core and C ABI are stable.
+  - [ ] Defer `packages/java/` until after the Rust core and JNI path are stable.
+  - [ ] Defer `packages/dotnet/` until after the Rust core and native wrapper path are stable.
+  - [ ] Defer `packages/php/` until after the official Rust-backed ecosystems are stable.
+  - [ ] Defer `packages/ruby/` until after the official Rust-backed ecosystems are stable.
+  - [ ] Defer `packages/swift/` until after the official Rust-backed ecosystems are stable.
+  - [ ] Defer `packages/dart/` until after the official Rust-backed ecosystems are stable.
+  - [ ] Defer `packages/elixir/` until after the official Rust-backed ecosystems are stable.
   - [ ] Defer `db/` until after JS/TS behavior is stable.
   - [ ] Defer `orm/` until after JS/TS behavior is stable.
 - [ ] Choose workspace tooling.
@@ -86,7 +87,7 @@ JS/TS v0.1 status: backend-first package is ready for manual npm release after t
   - [ ] Configure formatting tooling for JS/TS.
   - [ ] Configure lint tooling for JS/TS.
   - [ ] Defer Rust workspace configuration.
-  - [ ] Defer Python build tooling.
+  - [x] Python build tooling uses `uv`, `ruff`, and `ty`.
   - [ ] Defer formatting and lint tooling for future languages.
 
 ## 2. Official Specification
@@ -104,14 +105,14 @@ JS/TS v0.1 status: backend-first package is ready for manual npm release after t
   - [x] Define opaque public form: `gid_x`.
 - [x] Create `spec/encoding.md`.
   - [x] Select final Base64Sort alphabet.
-  - [x] Document why the chosen alphabet preserves text sort order.
+  - [x] Document why the chosen alphabet avoids dash-prefixed IDs.
   - [x] Document exact 128-bit to 22-character encoding.
   - [x] Document exact 22-character to 128-bit decoding.
   - [x] Document padding is forbidden.
   - [x] Document case sensitivity.
   - [x] Document invalid character handling.
   - [x] Document canonical text length is exactly 22.
-  - [x] Document lexicographic text sort must match binary sort.
+  - [x] Document binary sort as canonical and raw text sort as non-canonical.
 - [x] Create `spec/security.md`.
   - [x] Document collision model.
   - [x] Document 80-bit entropy guessability properties.
@@ -169,54 +170,54 @@ JS/TS v0.1 status: backend-first package is ready for manual npm release after t
 
 ## 3. Future Reference Rust Core
 
-- [ ] Start this only after JS/TS implementation and test vectors are stable.
-- [ ] Create `crates/gid128-core`.
-  - [ ] Define `Gid128` type.
-  - [ ] Store bytes internally as `[u8; 16]`.
-  - [ ] Implement `new()`.
-  - [ ] Implement monotonic generator state.
-  - [ ] Implement clock rollback behavior.
-  - [ ] Implement tail overflow wait behavior.
-  - [ ] Implement random 80-bit tail generation.
-  - [ ] Implement random positive increment generation.
-  - [ ] Implement `parse()`.
-  - [ ] Implement `from_bytes()`.
-  - [ ] Implement `from_hex()`.
-  - [ ] Implement `to_bytes()`.
-  - [ ] Implement `to_hex()`.
-  - [ ] Implement `to_string()`.
+- [x] Start this as the source of truth for JS/TS, Python, Go, Java / Kotlin, and .NET once the shared spec is frozen.
+- [x] Create `crates/gid128-core`.
+  - [x] Define `Gid128` type.
+  - [x] Store bytes internally as `[u8; 16]`.
+  - [x] Implement `new()`.
+  - [x] Implement monotonic generator state.
+  - [x] Implement clock rollback behavior.
+  - [x] Implement tail overflow wait behavior.
+  - [x] Implement random 80-bit tail generation.
+  - [x] Implement random positive increment generation.
+  - [x] Implement `parse()`.
+  - [x] Implement `from_bytes()`.
+  - [x] Implement `from_hex()`.
+  - [x] Implement `to_bytes()`.
+  - [x] Implement `to_hex()`.
+  - [x] Implement `to_string()`.
   - [ ] Implement `to_uuid_string()`.
-  - [ ] Implement `timestamp_ms()`.
-  - [ ] Implement ordering traits.
+  - [x] Implement `timestamp_ms()`.
+  - [x] Implement ordering traits.
   - [ ] Implement serde support behind feature flag.
   - [ ] Implement no-std support if feasible.
-- [ ] Implement Base64Sort in Rust.
-  - [ ] Encode exactly 16 bytes to 22 characters.
-  - [ ] Decode exactly 22 characters to 16 bytes.
-  - [ ] Reject invalid length.
-  - [ ] Reject invalid characters.
-  - [ ] Reject padding.
-  - [ ] Preserve sort order.
+- [x] Implement Base64Sort in Rust.
+  - [x] Encode exactly 16 bytes to 22 characters.
+  - [x] Decode exactly 22 characters to 16 bytes.
+  - [x] Reject invalid length.
+  - [x] Reject invalid characters.
+  - [x] Reject padding.
+  - [x] Preserve binary sort order.
   - [ ] Add constant-time lookup where practical.
-- [ ] Implement `gid_x` public projection.
-  - [ ] Add AES-256 single-block encryption.
-  - [ ] Add AES-256 single-block decryption.
-  - [ ] Accept only 32-byte keys.
-  - [ ] Return 22-character Base64Sort output.
-  - [ ] Decode `gid_x` back to canonical `Gid128`.
+- [x] Implement `gid_x` public projection.
+  - [x] Add AES-256 single-block encryption.
+  - [x] Add AES-256 single-block decryption.
+  - [x] Accept only 32-byte keys.
+  - [x] Return 22-character Base64Sort output.
+  - [x] Decode `gid_x` back to canonical `Gid128`.
   - [ ] Add key identifier design if key rotation is supported in v0.3+.
-- [ ] Add Rust core tests.
-  - [ ] Run all spec test vectors.
-  - [ ] Test text round trips.
-  - [ ] Test bytes round trips.
-  - [ ] Test hex round trips.
-  - [ ] Test timestamp extraction.
-  - [ ] Test ordering.
+- [x] Add Rust core tests.
+  - [x] Run all spec test vectors.
+  - [x] Test text round trips.
+  - [x] Test bytes round trips.
+  - [x] Test hex round trips.
+  - [x] Test timestamp extraction.
+  - [x] Test ordering.
   - [ ] Test monotonic generation in same millisecond.
-  - [ ] Test clock rollback.
-  - [ ] Test tail overflow.
-  - [ ] Test invalid parse cases.
-  - [ ] Test public encode/decode round trips.
+  - [x] Test clock rollback.
+  - [x] Test tail overflow.
+  - [x] Test invalid parse cases.
+  - [x] Test public encode/decode round trips.
   - [ ] Test wrong key behavior.
   - [ ] Test thread safety.
 
@@ -267,7 +268,7 @@ JS/TS v0.1 status: backend-first package is ready for manual npm release after t
 
 - [ ] Start this only after JS/TS implementation and test vectors are stable.
 - [ ] Create `crates/gid128-wasm`.
-  - [ ] Build browser-compatible WASM.
+  - [x] Build browser-compatible WASM core artifact.
   - [ ] Build Node-compatible WASM.
   - [ ] Build Deno-compatible WASM.
   - [ ] Build Bun-compatible WASM.
@@ -308,7 +309,8 @@ JS/TS v0.1 status: backend-first package is ready for manual npm release after t
   - [x] Export UUID-style compatibility helpers for all UUID versions.
   - [x] Support `Uint8Array(16)` bytes.
   - [x] Support `number | bigint` timestamp where appropriate.
-  - [x] Use pure TypeScript first, not WASM-backed implementation.
+  - [x] Replace public Node runtime with Rust NAPI backend.
+  - [x] Keep pure TypeScript only as a development conformance reference.
   - [x] Add runtime crypto abstraction for Node and browser.
   - [x] Add deterministic test hooks for timestamp, tail, and increment generation.
   - [x] Add package README with JS/TS quickstart.
@@ -335,7 +337,7 @@ JS/TS v0.1 status: backend-first package is ready for manual npm release after t
   - [x] Test wrong key behavior.
   - [x] Test UUID-style compatibility helpers.
   - [x] Test collision smoke scenarios.
-  - [x] Test binary sort equals text sort.
+  - [x] Test binary byte sort order as canonical.
   - [x] Test generated package output before release.
 - [x] Add JS performance benchmarks.
   - [x] Benchmark ID generation.
@@ -360,6 +362,7 @@ JS/TS v0.1 status: backend-first package is ready for manual npm release after t
   - [x] Fail release readiness if `gid()` is not fastest overall among measured libraries.
   - [x] Compare against ULID.
   - [x] Compare against NanoID.
+  - [x] Consume every benchmark result to prevent dead-code elimination.
 
 ## 8. Python Package
 
@@ -374,8 +377,11 @@ JS/TS v0.1 status: backend-first package is ready for manual npm release after t
   - [x] Provide `Gid128.hex`.
   - [x] Provide `Gid128.timestamp_ms`.
   - [x] Decide pure Python vs Rust extension vs FFI implementation.
-  - [x] Build pure Python universal wheel.
+  - [x] Replace pure Python universal wheel with native platform wheel.
   - [x] Build source distribution.
+  - [x] Move primary backend to Rust extension via PyO3.
+  - [x] Remove pure Python runtime fallback from the public API.
+  - [x] Add maturin / uv wheel packaging for the Rust extension.
   - [ ] Test CPython version matrix before public release.
   - [ ] Test PyPy if supported.
 - [x] Add Python tests.
@@ -398,7 +404,8 @@ JS/TS v0.1 status: backend-first package is ready for manual npm release after t
   - [ ] Implement `TimestampMS()`.
   - [ ] Implement `PublicEncode()`.
   - [ ] Implement `PublicDecode()`.
-  - [ ] Decide pure Go vs cgo implementation.
+  - [x] Decide Rust-backed C ABI as the official Go strategy.
+  - [ ] Document that official Go package is Rust-backed only.
 - [ ] Add Go tests.
   - [ ] Run spec conformance vectors.
   - [ ] Test race detector.
@@ -420,6 +427,8 @@ JS/TS v0.1 status: backend-first package is ready for manual npm release after t
   - [ ] Implement `publicEncode()`.
   - [ ] Implement `publicDecode()`.
   - [ ] Provide Kotlin-friendly extensions.
+  - [x] Decide Rust-backed JNI as the official Java/Kotlin strategy.
+  - [ ] Document that official Java/Kotlin package is Rust-backed only.
 - [ ] Add Java/Kotlin tests.
   - [ ] Run spec conformance vectors.
   - [ ] Test JVM supported versions.
@@ -442,6 +451,8 @@ JS/TS v0.1 status: backend-first package is ready for manual npm release after t
   - [ ] Implement `PublicDecode()`.
   - [ ] Add System.Text.Json converter.
   - [ ] Add Entity Framework Core value converter.
+  - [x] Decide Rust-backed native interop as the official .NET strategy.
+  - [ ] Document that official .NET package is Rust-backed only.
 - [ ] Add .NET tests.
   - [ ] Run spec conformance vectors.
   - [ ] Test supported target frameworks.
@@ -627,6 +638,12 @@ JS/TS v0.1 status: backend-first package is ready for manual npm release after t
   - [ ] Fuzz FFI boundaries.
   - [ ] Fuzz CLI inputs.
 - [ ] Add collision tests.
+  - [x] Manual single-process JS binding collision script.
+  - [x] Manual single-process Python binding collision script.
+  - [x] Root `collision:check` command for implemented public bindings.
+  - [x] Fast Rust reduced-tail proof-style collision invariant test.
+  - [x] Long-run collision scripts reject accidental multi-day runs unless forced.
+  - [ ] Rust core-only long collision check.
   - [ ] Single-thread generation.
   - [ ] Multi-thread generation.
   - [ ] Multi-process generation.
@@ -636,7 +653,7 @@ JS/TS v0.1 status: backend-first package is ready for manual npm release after t
   - [ ] IDs generated over time sort chronologically.
   - [ ] Same-generator same-millisecond IDs sort by generation order.
   - [ ] Clock rollback IDs remain monotonic for the generator.
-  - [ ] Text and binary sorted orders match.
+  - [ ] Binary sorted order matches chronological byte order.
 - [ ] Add clock rollback tests.
   - [ ] Small rollback.
   - [ ] Large rollback.
@@ -815,6 +832,7 @@ JS/TS v0.1 status: backend-first package is ready for manual npm release after t
   - [x] Python wheel/sdist build.
   - [x] Python wheel install smoke test.
   - [x] Python benchmark command.
+  - [x] Python native byte-batch generation reduces Python/native bridge overhead.
   - [x] Python generation benchmark proves fastest ID creation among measured Python competitor libraries.
   - [x] Python benchmark report saved to `bench-results/latest-python.json`.
   - [x] Root `npm run bench` runs JS and Python benchmarks.
@@ -1003,7 +1021,7 @@ These are the parts of the original GID-128 vision that are not complete in v0.1
 - [x] The JS/TS implementation passes the shared conformance test vectors.
 - [x] `gid_s` text length is always exactly 22 characters.
 - [x] `gid_x` text length is always exactly 22 characters.
-- [x] Text sort order matches binary sort order.
+- [x] Binary sort order is canonical; raw text sort is non-canonical.
 - [x] Timestamp extraction works in JS/TS and is locked by vectors for future languages.
 - [x] Clock rollback remains monotonic per generator.
 - [x] Tail overflow behavior is tested.

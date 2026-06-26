@@ -1,5 +1,6 @@
 node_modules/
 dist/
+target/
 coverage/
 .venv/
 .smoke-venv/
@@ -10,3 +11,7 @@ __pycache__/
 *.tgz
 .DS_Store
 .env
+packages/js/native/*.node
+packages/python/src/gid128/_native*.so
+packages/python/src/gid128/_native*.pyd
+packages/python/src/gid128/_native*.dylib

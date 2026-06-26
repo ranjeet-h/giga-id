@@ -1,12 +1,12 @@
 # GID-128 Examples
 
-This folder holds runnable examples for JS/TS now and future language examples later.
+This folder holds runnable examples for current packages and placeholders for future language examples.
 
 Current examples:
 
-- `nodejs/`: backend Node.js usage.
-- `browser-vite/`: browser usage through a modern ESM bundler.
-- `python/`: backend Python usage.
+- `nodejs/`: Node.js usage through the bundled Rust NAPI backend.
+- `python/`: Python usage through the bundled Rust PyO3 backend.
+- `browser-vite/`: browser/WASM shape. The Rust WASM core builds, but package glue is not wired yet, so this example reports that status instead of pretending browser support is complete.
 
 Future layout:
 

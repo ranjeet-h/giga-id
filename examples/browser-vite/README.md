@@ -8,5 +8,4 @@ npm run example:browser
 
 Then open the localhost URL printed by Vite.
 
-This example imports the local package source through Vite so you can manually check browser behavior before publishing.
-
+Current status: the Rust WASM core builds, but browser package glue is not wired yet. This example now reports that status clearly. Once WASM glue is added, it should print the same `gid_s`, `gid_x`, and `dbLookupId` flow as Node and Python.

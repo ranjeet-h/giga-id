@@ -1,0 +1,15 @@
+[package]
+name = "gid128"
+version = "0.1.0"
+description = "GID-128 Rust core implementation."
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+aes = "0.8"
+getrandom = { version = "0.2", features = ["js"] }
+
+[dev-dependencies]
+serde_json = "1"

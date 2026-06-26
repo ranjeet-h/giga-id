@@ -5,6 +5,7 @@ import { pack } from "./pack.js";
 import { randomBytes, randomPositiveIncrement, randomTail } from "./random.js";
 import { incrementTail } from "./tail.js";
 import type { AnyBytes, GeneratorHooks } from "./types.js";
+import { nativeGid } from "./native-node.js";
 
 let defaultLastMs = -1;
 let defaultTailHi32 = 0;
@@ -51,6 +52,10 @@ export class Gid128Generator {
 }
 
 export function gid(): Gid128 {
+  return nativeGid();
+}
+
+export function pureTypeScriptGidForTesting(): Gid128 {
   const now = normalizeTimestamp(Date.now());
 
   if (now > defaultLastMs) {

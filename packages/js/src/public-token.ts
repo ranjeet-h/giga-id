@@ -3,6 +3,7 @@ import { TEXT_LENGTH } from "./constants.js";
 import { decodeBase64Sort, encodeBase64Sort } from "./encoding/base64sort.js";
 import { Gid128Error } from "./errors.js";
 import { Gid128 } from "./gid128.js";
+import { nativeCall } from "./native-node.js";
 
 export interface PublicKeyEntry {
   kid: string;
@@ -12,12 +13,23 @@ export interface PublicKeyEntry {
 export type PublicKeyring = Record<string, Uint8Array> | PublicKeyEntry[];
 
 export function publicEncode(id: Gid128, key: Uint8Array): string {
+  return nativeCall((native) => native.publicEncode(id.toString(), key));
+}
+
+export function publicEncodePureForTesting(id: Gid128, key: Uint8Array): string {
   assertKey32(key);
   const cipher = ecb(key, { disablePadding: true });
   return encodeBase64Sort(new Uint8Array(cipher.encrypt(id.toBytes())));
 }
 
 export function publicDecode(text: string, key: Uint8Array): Gid128 {
+  return new Gid128(
+    nativeCall((native) => native.parse(native.publicDecode(text, key))),
+    true
+  );
+}
+
+export function publicDecodePureForTesting(text: string, key: Uint8Array): Gid128 {
   assertKey32(key);
   const cipher = ecb(key, { disablePadding: true });
   return new Gid128(new Uint8Array(cipher.decrypt(decodeBase64Sort(text))), true);
@@ -48,7 +60,7 @@ export function publicDecodeWithKeyring(text: string, keyring: PublicKeyring): G
   if (Array.isArray(keyring)) {
     const found = keyring.find((entry) => entry.kid === parts.kid);
     if (found === undefined) {
-      throw new Gid128Error(`No public key found for kid ${parts.kid ?? ""}`);
+      throw new Gid128Error(`No public key found for kid ${parts.kid}`);
     }
     return publicDecode(parts.token, found.key);
   }

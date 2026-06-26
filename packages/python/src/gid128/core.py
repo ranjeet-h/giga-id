@@ -2,10 +2,11 @@ from __future__ import annotations
 
 from typing import Union
 
-from .bytes import bytes_from_hex, copy_bytes16, read_timestamp, write_timestamp
+from .bytes import copy_bytes16, read_timestamp, write_timestamp
 from .constants import BYTE_LENGTH
-from .encoding import decode_base64sort, encode_base64sort
+from .encoding import encode_base64sort
 from .errors import Gid128Error
+from .native import native_from_bytes, native_from_hex, native_parse
 
 
 class Gid128:
@@ -56,6 +57,15 @@ class Gid128:
         text = self.hex
         return f"{text[:8]}-{text[8:12]}-{text[12:16]}-{text[16:20]}-{text[20:]}"
 
+    def to_string(self) -> str:
+        return self.text
+
+    def to_bytes(self) -> bytes:
+        return self.bytes
+
+    def to_hex(self) -> str:
+        return self.hex
+
     def public_encode(self, key: bytes) -> str:
         from .public_token import public_encode
 
@@ -95,15 +105,15 @@ class Gid128:
 
 
 def from_bytes(data: Union[bytes, bytearray, memoryview]) -> Gid128:
-    return Gid128(copy_bytes16(data))
+    return parse(native_from_bytes(bytes(data)))
 
 
 def from_hex(text: str) -> Gid128:
-    return Gid128(bytes_from_hex(text))
+    return parse(native_from_hex(text))
 
 
 def parse(text: str) -> Gid128:
-    return Gid128(decode_base64sort(text))
+    return Gid128._trusted(native_parse(text))
 
 
 def compare(a: Gid128, b: Gid128) -> int:

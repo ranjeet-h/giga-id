@@ -20,10 +20,10 @@ GID-128 is a 128-bit, time-sortable, coordination-free identifier format.
 
 ## Text Forms
 
-- `gid_s`: sortable 22-character Base64Sort text.
+- `gid_s`: clean 22-character URL-safe Base64Sort text.
 - `gid_x`: opaque 22-character public projection.
 
-`gid_s` is the database identity. `gid_x` is a public projection created from the same 16-byte value.
+The 16-byte binary GID is the primary sortable database identity. `gid_s` is the canonical text form. `gid_x` is a public projection created from the same 16-byte value.
 
 ## Generation
 

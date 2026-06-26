@@ -8,13 +8,14 @@ from .constants import BYTE_LENGTH
 from .core import Gid128, from_bytes, from_hex
 from .encoding import decode_base64sort
 from .errors import Gid128Error
+from .native import native_validate
 
 _UUID_RE = re.compile(
     r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
 )
 
-NIL = "----------------------"
-MAX = "zzzzzzzzzzzzzzzzzzzzzk"
+NIL = "0000000000000000000000"
+MAX = "~~~~~~~~~~~~~~~~~~~~~l"
 SPEC_VERSION = 1
 DNS = "6ba7b810-9dad-11d1-80b4-00c04fd430c8"
 URL = "6ba7b811-9dad-11d1-80b4-00c04fd430c8"
@@ -33,11 +34,7 @@ def parse_bytes(text: str) -> bytes:
 
 
 def validate(text: str) -> bool:
-    try:
-        decode_base64sort(text)
-        return True
-    except Gid128Error:
-        return False
+    return native_validate(text)
 
 
 def version(text: str) -> int:

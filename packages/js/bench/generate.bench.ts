@@ -16,34 +16,47 @@ const id = gid();
 const text = id.toString();
 const key = new Uint8Array(32).fill(1);
 const publicId = publicEncode(id, key);
+let sink = 0;
+
+function consume(value: unknown): void {
+  if (typeof value === "string") {
+    sink ^= value.length;
+    return;
+  }
+  if (value instanceof Uint8Array) {
+    sink ^= value[0] ?? 0;
+    return;
+  }
+  sink ^= 1;
+}
 
 const generationTasks = [
   { name: "gid128/generate", category: "time-sortable", fn: () => {
-    gid();
+    consume(gid());
   } },
   { name: "uuid/v7", category: "time-sortable", fn: () => {
-    uuidv7();
+    consume(uuidv7());
   } },
   { name: "ulid", category: "time-sortable", fn: () => {
-    ulid();
+    consume(ulid());
   } },
   { name: "ksuid", category: "time-sortable", fn: () => {
-    ksuid.randomSync();
+    consume(ksuid.randomSync().string);
   } },
   { name: "cuid", category: "roughly-sortable", fn: () => {
-    cuid();
+    consume(cuid());
   } },
   { name: "xid-js", category: "roughly-sortable", fn: () => {
-    xid.next();
+    consume(xid.next());
   } },
   { name: "uuid/v4", category: "random-baseline", fn: () => {
-    uuidv4();
+    consume(uuidv4());
   } },
   { name: "nanoid", category: "random-baseline", fn: () => {
-    nanoid();
+    consume(nanoid());
   } },
   { name: "cuid2", category: "public-random-baseline", fn: () => {
-    cuid2();
+    consume(cuid2());
   } }
 ] as const;
 
@@ -71,7 +84,7 @@ bench
 await bench.run();
 
 const hzByName = new Map(
-  bench.tasks.map((task) => [task.name, task.result?.throughput.mean ?? 0] as const)
+  bench.tasks.map((task) => [task.name, task.result?.throughput?.mean ?? 0] as const)
 );
 
 const rows = generationTasks
@@ -95,9 +108,9 @@ const utilityRows = bench.tasks
   .filter((task) => task.name.startsWith("gid128/") && task.name !== "gid128/generate")
   .map((task) => ({
     name: task.name,
-    "ops/sec": Math.round(task.result?.throughput.mean ?? 0),
-    "margin +/-": `${task.result?.throughput.rme.toFixed(2) ?? "0.00"}%`,
-    samples: task.result?.throughput.samplesCount ?? 0
+    "ops/sec": Math.round(task.result?.throughput?.mean ?? 0),
+    "margin +/-": `${task.result?.throughput?.rme.toFixed(2) ?? "0.00"}%`,
+    samples: task.result?.throughput?.samplesCount ?? 0
   }));
 
 console.log("\nGID-128 utility benchmark");
@@ -174,3 +187,5 @@ if (fastestOverall.name !== "gid128/generate") {
     `Release blocker: gid128/generate is not fastest overall. Fastest: ${fastestOverall.name}`
   );
 }
+
+(globalThis as typeof globalThis & { __gid128BenchSink?: number }).__gid128BenchSink = sink;

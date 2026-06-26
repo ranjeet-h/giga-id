@@ -1,3 +1,5 @@
+from .api import gid_bytes, timestamp_ms, to_bytes, to_string
+from .backend import BackendInfo, backend, backend_info
 from .compat import (
     DNS,
     MAX,
@@ -46,6 +48,7 @@ from .time_helpers import decode_time, encode_time, factory, monotonic_factory, 
 
 __all__ = [
     "ALPHABET",
+    "BackendInfo",
     "DNS",
     "Gid128",
     "Gid128Error",
@@ -75,6 +78,9 @@ __all__ = [
     "get_suffix",
     "get_type",
     "gid",
+    "gid_bytes",
+    "backend",
+    "backend_info",
     "is_keyed_public_token",
     "is_public_token",
     "max",
@@ -91,8 +97,11 @@ __all__ = [
     "sql_hex_to_bytes",
     "stringify",
     "timestamp_from_bytes",
+    "timestamp_ms",
     "to_buffer",
+    "to_bytes",
     "to_sql_hex",
+    "to_string",
     "to_uuid_bytes",
     "to_uuid_string",
     "v1",

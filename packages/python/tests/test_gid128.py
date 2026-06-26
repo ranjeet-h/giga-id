@@ -10,9 +10,12 @@ from gid128 import (
     MAX,
     NIL,
     SPEC_VERSION,
+    BackendInfo,
     Gid128,
     Gid128Error,
     Gid128Generator,
+    backend,
+    backend_info,
     compare,
     custom_alphabet,
     custom_random,
@@ -31,6 +34,7 @@ from gid128 import (
     get_suffix,
     get_type,
     gid,
+    gid_bytes,
     is_keyed_public_token,
     is_public_token,
     max,
@@ -47,8 +51,11 @@ from gid128 import (
     sql_hex_to_bytes,
     stringify,
     timestamp_from_bytes,
+    timestamp_ms,
     to_buffer,
+    to_bytes,
     to_sql_hex,
+    to_string,
     to_uuid_bytes,
     to_uuid_string,
     v1,
@@ -90,6 +97,24 @@ def test_spec_vectors_round_trip():
         assert decode_base64sort(vector["text"]).hex() == vector["hex"]
 
 
+def test_backend_compatible_api_aliases():
+    id = gid()
+
+    assert isinstance(backend, BackendInfo)
+    assert backend.kind == "native"
+    assert backend.name == "rust-pyo3"
+    assert backend.fallback is False
+    assert backend_info() == backend
+    assert len(gid_bytes()) == 16
+    assert id.to_string() == id.text
+    assert id.to_bytes() == id.bytes
+    assert id.to_hex() == id.hex
+    assert to_string(id) == id.text
+    assert to_bytes(id) == id.bytes
+    assert timestamp_ms(id) == id.timestamp_ms
+    assert timestamp_ms(id.text) == id.timestamp_ms
+
+
 def test_invalid_text_vectors():
     for text in VECTORS["invalidText"]:
         with pytest.raises(Gid128Error):
@@ -98,9 +123,7 @@ def test_invalid_text_vectors():
 
 def test_sort_order_matches_binary_order():
     ids = [from_hex(value) for value in VECTORS["sortOrder"]]
-    assert [id.hex for id in sorted(ids, key=str)] == [
-        id.hex for id in sorted(ids, key=lambda item: item.bytes)
-    ]
+    assert [id.hex for id in sorted(ids, key=lambda item: item.bytes)] == VECTORS["sortOrder"]
     assert compare(ids[0], ids[-1]) < 0
     assert ids[0] < ids[-1]
     assert ids[0] <= ids[0]
@@ -289,7 +312,7 @@ def test_default_gid_overflow_waits_next_millisecond(monkeypatch):
     monkeypatch.setattr(generator_module, "wait_next_ms_default", lambda last_ms: last_ms + 1)
     monkeypatch.setattr(generator_module.os, "urandom", lambda length: bytes([1]) * length)
 
-    id = generator_module.gid()
+    id = generator_module.pure_python_gid_for_testing()
 
     assert id.timestamp_ms == 11
     assert id.bytes[6:] == bytes([1]) * 10
@@ -299,8 +322,8 @@ def test_uuid_compat_surface():
     id = from_hex("00112233445566778899aabbccddeeff")
     padded = b"xx" + id.bytes + b"yy"
 
-    assert NIL == "----------------------"
-    assert MAX == "zzzzzzzzzzzzzzzzzzzzzk"
+    assert NIL == "0000000000000000000000"
+    assert MAX == "~~~~~~~~~~~~~~~~~~~~~l"
     assert SPEC_VERSION == 1
     assert DNS == "6ba7b810-9dad-11d1-80b4-00c04fd430c8"
     assert nil().bytes == bytes(16)

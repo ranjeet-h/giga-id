@@ -1,11 +1,13 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   BASE64SORT_ALPHABET,
   Gid128,
   Gid128Error,
   Gid128Generator,
+  backend,
+  backendInfo,
   compare,
   customAlphabet,
   customRandom,
@@ -15,6 +17,7 @@ import {
   factory,
   decodeBase64Sort,
   encodeBase64Sort,
+  from_bytes,
   fromBytes,
   fromBuffer,
   fromHex,
@@ -23,6 +26,7 @@ import {
   getSuffix,
   getType,
   gid,
+  gidBytes,
   isPublicToken,
   isKeyedPublicToken,
   monotonicFactory,
@@ -37,9 +41,13 @@ import {
   publicEncodeWithKeyId,
   sqlHexToBytes,
   timestampFromBytes,
+  timestampMs,
+  to_bytes,
   toBuffer,
   toSQLHex,
+  to_string,
   toUuidString,
+  validate,
   uuidCompat,
   withPrefix
 } from "../src/index.js";
@@ -72,6 +80,24 @@ describe("GID-128 vectors", () => {
     expect(BASE64SORT_ALPHABET).toBe(vectors.alphabet);
   });
 
+  it("exposes stable backend-compatible API aliases", () => {
+    const id = gid();
+    const bytes = gidBytes();
+
+    expect(backend.kind).toBe("native");
+    expect(backend.name).toBe("rust-napi");
+    expect(backend.fallback).toBe(false);
+    expect(backendInfo()).toEqual(backend);
+    expect(bytes).toBeInstanceOf(Uint8Array);
+    expect(bytes).toHaveLength(16);
+    expect(from_bytes(id.toBytes()).equals(id)).toBe(true);
+    expect(to_string(id)).toBe(id.toString());
+    expect(to_bytes(id)).toEqual(id.toBytes());
+    expect(timestampMs(id)).toBe(id.timestampMs());
+    expect(timestampMs(id.toString())).toBe(id.timestampMs());
+    expect(validate(id.toString())).toBe(true);
+  });
+
   it("encodes and decodes valid vectors", () => {
     for (const vector of vectors.valid) {
       const id = fromHex(vector.hex);
@@ -90,11 +116,10 @@ describe("GID-128 vectors", () => {
     }
   });
 
-  it("keeps text sort order equal to byte sort order", () => {
+  it("keeps binary sort order canonical", () => {
     const ids = vectors.sortOrder.map(fromHex);
-    const textSorted = [...ids].sort((a, b) => a.toString().localeCompare(b.toString()));
     const byteSorted = [...ids].sort(compare);
-    expect(textSorted.map((id) => id.toHex())).toEqual(byteSorted.map((id) => id.toHex()));
+    expect(byteSorted.map((id) => id.toHex())).toEqual(vectors.sortOrder);
   });
 
   it("checks deterministic public, namespace, and prefix vectors", () => {
@@ -376,24 +401,24 @@ describe("ULID/NanoID/TypeID-style ergonomics with GID semantics", () => {
 
 describe("UUID-like compatibility helpers", () => {
   it("exposes NIL and MAX constants", () => {
-    expect(uuidCompat.NIL).toBe("----------------------");
-    expect(uuidCompat.MAX).toBe("zzzzzzzzzzzzzzzzzzzzzk");
+    expect(uuidCompat.NIL).toBe("0000000000000000000000");
+    expect(uuidCompat.MAX).toBe("~~~~~~~~~~~~~~~~~~~~~l");
     expect(uuidCompat.nil().toHex()).toBe("00000000000000000000000000000000");
     expect(uuidCompat.max().toHex()).toBe("ffffffffffffffffffffffffffffffff");
   });
 
   it("stringifies and parses bytes", () => {
     const bytes = hexToBytes("00000000000100000000000000000000");
-    expect(uuidCompat.stringify(bytes)).toBe("-------0--------------");
-    expect(Buffer.from(uuidCompat.parseBytes("-------0--------------")).toString("hex")).toBe(
+    expect(uuidCompat.stringify(bytes)).toBe("0000000100000000000000");
+    expect(Buffer.from(uuidCompat.parseBytes("0000000100000000000000")).toString("hex")).toBe(
       "00000000000100000000000000000000"
     );
   });
 
   it("validates and reports spec version", () => {
-    expect(uuidCompat.validate("-------0--------------")).toBe(true);
+    expect(uuidCompat.validate("0000000100000000000000")).toBe(true);
     expect(uuidCompat.validate("bad")).toBe(false);
-    expect(uuidCompat.version("-------0--------------")).toBe(1);
+    expect(uuidCompat.version("0000000100000000000000")).toBe(1);
     expect(() => uuidCompat.version("bad")).toThrow(Gid128Error);
   });
 
@@ -409,6 +434,14 @@ describe("UUID-like compatibility helpers", () => {
       expect(uuidCompat.validate(text)).toBe(true);
       expect(text).toHaveLength(22);
     }
+  });
+
+  it("reports missing crypto for seeded UUID-compatible generation", () => {
+    const originalCrypto = globalThis.crypto;
+    vi.stubGlobal("crypto", undefined);
+    expect(() => uuidCompat.v7({ msecs: 123 })).toThrow(Gid128Error);
+    vi.stubGlobal("crypto", originalCrypto);
+    vi.unstubAllGlobals();
   });
 
   it("supports deterministic namespace equivalents for v3/v5", () => {

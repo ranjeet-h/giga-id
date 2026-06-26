@@ -1,6 +1,9 @@
 export { BASE64SORT_ALPHABET } from "./constants.js";
 export { Gid128Error } from "./errors.js";
 export type { Bytes16, GeneratorHooks, Key32 } from "./types.js";
+export { backend, backendInfo } from "./backend.js";
+export type { Gid128BackendInfo, Gid128BackendKind } from "./backend.js";
+export { from_bytes, gidBytes, timestampMs, to_bytes, to_string, validate } from "./api.js";
 export { decodeBase64Sort, encodeBase64Sort } from "./encoding/base64sort.js";
 export { Gid128, compare, fromBytes, fromHex } from "./gid128.js";
 export { Gid128Generator, gid } from "./generator.js";

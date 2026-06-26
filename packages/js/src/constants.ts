@@ -6,4 +6,4 @@ export const TAIL_LENGTH = 10;
 export const MAX_TIMESTAMP_MS = 0xffff_ffff_ffff;
 
 export const BASE64SORT_ALPHABET =
-  "-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz";
+  "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz~";

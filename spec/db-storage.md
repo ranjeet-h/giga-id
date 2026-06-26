@@ -7,7 +7,7 @@ Preferred storage is a 16-byte binary column. Text storage is acceptable when bi
 - Store canonical `gid_s` bytes as the primary identity.
 - Do not store both `gid_s` and `gid_x` unless an application has a specific audit need.
 - Generate `gid_x` only at public API boundaries.
-- If storing text, use an ASCII binary collation so lexicographic order matches byte order.
+- Prefer binary storage for ordering and indexing. Text storage is a fallback for systems where binary storage is inconvenient.
 
 ## PostgreSQL
 
@@ -57,4 +57,3 @@ id TEXT PRIMARY KEY CHECK (length(id) = 22)
 - MongoDB: store as binary data or canonical 22-character text.
 - DynamoDB / Redis: binary or text both work; choose based on application tooling.
 - ClickHouse / BigQuery / Snowflake / DuckDB: fixed binary is preferred where available; otherwise use 22-character text.
-

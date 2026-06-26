@@ -8,8 +8,8 @@ import { fromBytes, fromHex, Gid128 } from "./gid128.js";
 import { gid } from "./generator.js";
 import { parse } from "./parse.js";
 
-export const NIL = "----------------------";
-export const MAX = "zzzzzzzzzzzzzzzzzzzzzk";
+export const NIL = "0000000000000000000000";
+export const MAX = "~~~~~~~~~~~~~~~~~~~~~l";
 export const SPEC_VERSION = 1;
 export const DNS = "6ba7b810-9dad-11d1-80b4-00c04fd430c8";
 export const URL = "6ba7b811-9dad-11d1-80b4-00c04fd430c8";

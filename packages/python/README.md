@@ -1,6 +1,40 @@
 # gid128
 
-Python implementation of GID-128.
+`gid128` is the Python package for GID-128, a fast 128-bit sortable identifier for backend systems, databases, and APIs.
+
+It gives you:
+
+- 16-byte canonical binary storage for databases and joins.
+- 22-character `gid_s` text for logs, URLs, and APIs.
+- 22-character `gid_x` public-token text for hiding timestamp and sort order.
+- Rust-native PyO3 backend for production use.
+
+Why teams use it:
+
+- Fast generation through the Rust-backed Python extension.
+- Python benchmark results on Apple M4 / darwin arm64:
+
+| Library | Ops/sec | GID speed |
+| --- | ---: | ---: |
+| `gid128/generate` | 1.2M | 1.000x |
+| `ulid-py` | 1.0M | 1.181x slower |
+| `ksuid` | 907K | 1.345x slower |
+| `uuid/v4` | 896K | 1.360x slower |
+| `uuid/v7` | 772K | 1.579x slower |
+| `nanoid` | 513K | 2.378x slower |
+- Benchmarks compare against UUID v4, UUID v7, ULID, NanoID, KSUID, and other common ID generators where available.
+- The benchmark gate is release-blocking and records the measured winners in the repo.
+- Stable binary identity for indexing and joins.
+- Public tokens that keep internal ordering out of user-facing URLs.
+- Shared conformance vectors with the JS package.
+
+Install:
+
+```bash
+uv add gid128
+```
+
+Basic usage:
 
 ```python
 from gid128 import gid, public_encode, public_decode

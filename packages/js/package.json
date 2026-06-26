@@ -1,15 +1,42 @@
 {
   "name": "@gid128/core",
-  "version": "0.1.0",
-  "description": "GID-128 sortable 128-bit identifiers with 22-character text and opaque public tokens.",
-  "type": "module",
+  "version": "0.0.4",
+  "description": "GID-128 sortable 128-bit identifiers with Rust-native Node support, 22-character text, and opaque public tokens.",
+  "keywords": [
+    "gid",
+    "gid128",
+    "identifier",
+    "sortable-id",
+    "uuid",
+    "ulid",
+    "nanoid",
+    "ksuid",
+    "timestamp",
+    "public-token",
+    "crypto",
+    "node",
+    "browser"
+  ],
+  "homepage": "https://github.com/ranjeet-h/giga-id#readme",
+  "bugs": {
+    "url": "https://github.com/ranjeet-h/giga-id/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ranjeet-h/giga-id.git"
+  },
   "license": "MIT",
-  "sideEffects": false,
+  "author": "ranjeet-h",
+  "type": "module",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     }
+  },
+  "main": "index.js",
+  "directories": {
+    "test": "test"
   },
   "files": [
     "dist",
@@ -41,5 +68,6 @@
     "uuid": "^14.0.1",
     "vitest": "^3.2.4",
     "xid-js": "^1.0.1"
-  }
+  },
+  "sideEffects": false
 }
